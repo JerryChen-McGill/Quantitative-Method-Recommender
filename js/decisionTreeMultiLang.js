@@ -7,6 +7,11 @@ const decisionTreeMultiLang = {
         },
         options: [
             {
+                category: "continuous",
+                categoryLabel: {
+                    en: "Continuous Variables Analysis",
+                    zh: "连续变量分析"
+                },
                 text: {
                     en: "Only Continuous Variables",
                     zh: "仅连续变量"
@@ -14,6 +19,11 @@ const decisionTreeMultiLang = {
                 next: "continuous-variables"
             },
             {
+                category: "categorical",
+                categoryLabel: {
+                    en: "Categorical Data Analysis",
+                    zh: "分类数据分析"
+                },
                 text: {
                     en: "Only Categorical Data",
                     zh: "仅分类数据"
@@ -21,6 +31,11 @@ const decisionTreeMultiLang = {
                 next: "Chi-square"
             },
             {
+                category: "mixed",
+                categoryLabel: {
+                    en: "Mixed Variables Analysis",
+                    zh: "混合变量分析"
+                },
                 text: {
                     en: "Categorical And Continuous Variables",
                     zh: "分类和连续变量"
@@ -380,18 +395,6 @@ const uiTranslations = {
     selectPlaceholder: {
         en: "Please select...",
         zh: "请选择..."
-    },
-    continuousCategory: {
-        en: "Continuous Variables Analysis",
-        zh: "连续变量分析"
-    },
-    categoricalCategory: {
-        en: "Categorical Data Analysis",
-        zh: "分类数据分析"
-    },
-    mixedCategory: {
-        en: "Mixed Variables Analysis",
-        zh: "混合变量分析"
     },
     copySuccess: {
         en: "Copied successfully",

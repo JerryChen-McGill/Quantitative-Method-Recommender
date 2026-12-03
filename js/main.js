@@ -98,30 +98,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 清空当前问题容器
         questionContainer.innerHTML = '';
+        currentPath = path.map(step => step.answer.en || step.answer);
+        let node = decisionTreeMultiLang.root;
         
         // 显示路径中的每个选择 - 改为下拉框形式
         path.forEach((step, index) => {
-            // 找到对应的决策树节点
-            let node;
-            if (index === 0) {
-                node = decisionTreeMultiLang.root;
-            } else {
-                // 根据前一个选择找到当前节点
-                const prevStep = path[index - 1];
-                // 需要从根节点开始重新计算路径到当前节点
-                let currentNode = decisionTreeMultiLang.root;
-                for (let j = 0; j < index; j++) {
-                    const currentStep = path[j];
-                    const option = currentNode.options.find(opt => t(opt.text) === t(currentStep.answer));
-                    if (option && option.next) {
-                        currentNode = decisionTreeMultiLang[option.next];
-                    } else {
-                        break;
-                    }
-                }
-                node = currentNode;
-            }
-            
             if (node) {
                 // 创建下拉框，预设为路径中的选择
                 const selectWrapper = document.createElement('div');
@@ -161,6 +142,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 selectWrapper.appendChild(label);
                 selectWrapper.appendChild(select);
                 questionContainer.appendChild(selectWrapper);
+            }
+
+            // 用决策树节点 ID 推进路径，不依赖当前界面语言下的显示文字。
+            if (step.nodeId && decisionTreeMultiLang[step.nodeId]) {
+                node = decisionTreeMultiLang[step.nodeId];
             }
         });
 
@@ -263,9 +249,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const textEn = selectedOption.dataset.textEn || selectedOption.textContent;
         currentPath.push(textEn);
 
+        let recommendationDisplayed = false;
         if (selectedOption.dataset.result) {
             // 显示结果
-    showResult(selectedOption.dataset.result);
+            showResult(selectedOption.dataset.result);
         } else if (selectedOption.dataset.next) {
             // 进入下一个问题
             const nextNode = decisionTreeMultiLang[selectedOption.dataset.next];
@@ -277,6 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     currentPath.push(textEn);
                     const resultValue = nextNode.options[0].result.en || nextNode.options[0].result;
                     showResult(resultValue);
+                    recommendationDisplayed = true;
                 } else {
             // 显示下一个问题
                     displayQuestion(nextNode);
@@ -285,198 +273,51 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // 根据当前选择筛选方法
-        if (!selectedOption.dataset.result) {
+        if (!selectedOption.dataset.result && !recommendationDisplayed) {
             // 重置所有方法显示，然后根据当前路径重新筛选
             resetMethods();
-        filterMethods(selectedOption);
+            filterMethods();
         }
     }
 
     // 筛选方法
-    function filterMethods(selectedOption) {
-        const methodItems = document.querySelectorAll('.method-item');
-        const selectedText = selectedOption.textContent;
-        const selectedValue = selectedOption.value;
-
-        methodItems.forEach(item => {
-            // 根据选择的内容决定是否隐藏该方法
-            if (shouldHideMethod(item, selectedText, selectedValue)) {
-                item.classList.add('hidden');
-            } else {
-                item.classList.remove('hidden');
-            }
+    function filterMethods() {
+        const allowedMethods = new Set(getMethodsForCurrentPath(currentPath));
+        document.querySelectorAll('.method-item').forEach(item => {
+            item.classList.toggle('hidden', !allowedMethods.has(item.dataset.method));
         });
     }
 
-    // 判断是否应该隐藏方法
-    function shouldHideMethod(methodItem, selectedText, selectedValue) {
-        const method = methodItem.dataset.method;
-        
-        // 基于当前路径精确匹配决策树
-        // 获取当前路径中的所有选择
-        const currentSelections = [...currentPath];
-        
-        // 根据当前路径确定应该显示哪些方法
-        const allowedMethods = getMethodsForCurrentPath(currentSelections, selectedValue);
-        
-        // 如果当前方法不在允许的方法列表中，则隐藏
-        return !allowedMethods.includes(method);
-    }
-    
-    // 根据当前路径获取应该显示的方法列表
-    function getMethodsForCurrentPath(pathSelections, currentValue) {
-        // 如果当前选择有直接结果，返回该结果
-        if (currentValue && !currentValue.includes('-') && !currentValue.includes(' ') && !currentValue.startsWith('Complex') && !currentValue.startsWith('Mechanism')) {
-            // 检查是否是最终节点
-            const currentNode = decisionTreeMultiLang[currentValue];
-            if (currentNode && currentNode.options) {
-                const results = currentNode.options
-                    .filter(option => option.result)
-                    .map(option => {
-                        // 返回英文版本作为方法名
-                        return option.result.en || option.result;
-                    });
-                if (results.length > 0) {
-                    return results;
-                }
+    // 按用户已选的分支遍历决策树，直接计算当前节点下所有可达结果。
+    function getMethodsForCurrentPath(pathSelections) {
+        let node = decisionTreeMultiLang.root;
+
+        for (const selection of pathSelections) {
+            const option = node.options?.find(item => (item.text.en || item.text) === selection);
+            if (!option) return [];
+
+            if (option.result) {
+                return [option.result.en || option.result];
             }
-        }
-        
-        // 特殊处理：如果当前值是 "T-test"，返回 t-test 相关方法
-        if (currentValue === "T-test") {
-            return ['One-sample T-test', 'Independent-sample T-test', 'Related-sample T-test (Paired T-test)'];
-        }
-        
-        // 特殊处理：如果当前值是 "ANOVA"，返回 ANOVA 相关方法
-        if (currentValue === "ANOVA") {
-            return ['One-way ANOVA', 'Factorial ANOVA', 'ANCOVA', 'MANOVA'];
+
+            node = option.next && decisionTreeMultiLang[option.next];
+            if (!node) return [];
         }
 
-        // 特殊处理：如果当前值是 "Complex-Models"，返回相关方法
-        if (currentValue === "Complex-Models") {
-            return ['Path Analysis', 'Structural Equation Modeling(SEM)'];
+        const methods = new Set();
+        const visitedNodes = new Set();
+        function collectResults(currentNode) {
+            if (!currentNode?.options || visitedNodes.has(currentNode)) return;
+            visitedNodes.add(currentNode);
+
+            currentNode.options.forEach(option => {
+                if (option.result) methods.add(option.result.en || option.result);
+                if (option.next) collectResults(decisionTreeMultiLang[option.next]);
+            });
         }
 
-        // 特殊处理：如果当前值是 "Mechanisms"，返回相关方法
-        if (currentValue === "Mechanisms") {
-            return ['Mediation', 'Moderation'];
-        }
-        
-        // 根据路径长度和选择内容进行精确匹配
-        if (pathSelections.length === 1) {
-            // 第一层选择
-            const firstChoice = pathSelections[0];
-            if (firstChoice === "Only Continuous Variables") {
-                return ['Correlation', 'Factor Analysis', 'Mixture Modeling (LPA)', 'Simple Linear Regression', 'Multiple Linear Regression', 
-                       'Path Analysis', 'Structural Equation Modeling(SEM)', 'Mediation', 'Moderation'];
-            } else if (firstChoice === "Only Categorical Data") {
-                return ['Chi-square Goodness-of-fit Test', 'Chi-square Test Of Independence'];
-            } else if (firstChoice === "Categorical And Continuous Variables") {
-                return ['Logistic Regression', 'One-sample T-test', 'Independent-sample T-test', 'Related-sample T-test (Paired T-test)', 
-                       'One-way ANOVA', 'Factorial ANOVA', 'ANCOVA', 'MANOVA', 'Repeated-measures ANOVA', 'Multilevel Modeling (MLM)'];
-            }
-        } else if (pathSelections.length === 2) {
-            // 第二层选择
-            const firstChoice = pathSelections[0];
-            const secondChoice = pathSelections[1];
-            
-            if (firstChoice === "Only Continuous Variables") {
-                if (secondChoice === "Decide Variable Number / Reduce Dimensions") {
-                    return ['Factor Analysis'];
-                } else if (secondChoice === "Classify Individuals (Latent Classes)") {
-                    return ['Mixture Modeling (LPA)'];
-                } else if (secondChoice === "Measure Correlation") {
-                    return ['Correlation'];
-                } else if (secondChoice === "Predict A Variable") {
-                    return ['Simple Linear Regression', 'Multiple Linear Regression'];
-                } else if (secondChoice === "Test Complex/Causal Models") {
-                    return ['Path Analysis', 'Structural Equation Modeling(SEM)'];
-                } else if (secondChoice === "Explain Mechanism (How/When)") {
-                    return ['Mediation', 'Moderation'];
-                }
-            } else if (firstChoice === "Only Categorical Data") {
-                if (secondChoice === "Compare Distribution To The Expected") {
-                    return ['Chi-square Goodness-of-fit Test'];
-                } else if (secondChoice === "Test Independence Between Variables") {
-                    return ['Chi-square Test Of Independence'];
-                }
-            } else if (firstChoice === "Categorical And Continuous Variables") {
-                if (secondChoice === "Analyze Nested/Hierarchical Data") {
-                    return ['Multilevel Modeling (MLM)'];
-                } else if (secondChoice === "Find Differences") {
-                    return ['One-sample T-test', 'Independent-sample T-test', 'Related-sample T-test (Paired T-test)', 
-                           'One-way ANOVA', 'Factorial ANOVA', 'ANCOVA', 'MANOVA', 'Repeated-measures ANOVA'];
-                } else if (secondChoice === "Predict Categorical Outcome") {
-                    return ['Logistic Regression'];
-                }
-            }
-        } else if (pathSelections.length === 3) {
-            // 第三层选择
-            const firstChoice = pathSelections[0];
-            const secondChoice = pathSelections[1];
-            const thirdChoice = pathSelections[2];
-            
-            if (firstChoice === "Categorical And Continuous Variables" && secondChoice === "Find Differences") {
-                if (thirdChoice === "2 Groups") {
-                    return ['One-sample T-test', 'Independent-sample T-test', 'Related-sample T-test (Paired T-test)'];
-                } else if (thirdChoice === "More Than Two Groups") {
-                    return ['One-way ANOVA', 'Factorial ANOVA', 'ANCOVA', 'MANOVA'];
-                } else if (thirdChoice === "Related/Repeated Measures") {
-                    return ['Repeated-measures ANOVA'];
-                }
-            } else if (firstChoice === "Only Continuous Variables") {
-                if (secondChoice === "Predict A Variable") {
-                    if (thirdChoice === "Another Variable") {
-                        return ['Simple Linear Regression'];
-                    } else if (thirdChoice === "Multiple Predictors") {
-                        return ['Multiple Linear Regression'];
-                    }
-                } else if (secondChoice === "Test Complex/Causal Models") {
-                    if (thirdChoice === "Only Observed Variables") {
-                        return ['Path Analysis'];
-                    } else if (thirdChoice === "Latent Variables (Factors)") {
-                        return ['Structural Equation Modeling(SEM)'];
-                    }
-                } else if (secondChoice === "Explain Mechanism (How/When)") {
-                    if (thirdChoice === "Explain HOW X affects Y (Process)") {
-                        return ['Mediation'];
-                    } else if (thirdChoice === "Explain WHEN X affects Y (Condition)") {
-                        return ['Moderation'];
-                    }
-                }
-            }
-        } else if (pathSelections.length === 4) {
-            // 第四层选择
-            const firstChoice = pathSelections[0];
-            const secondChoice = pathSelections[1];
-            const thirdChoice = pathSelections[2];
-            const fourthChoice = pathSelections[3];
-            
-            if (firstChoice === "Categorical And Continuous Variables" && secondChoice === "Find Differences") {
-                if (thirdChoice === "2 Groups") {
-                    if (fourthChoice === "Sample Vs Population") {
-                        return ['One-sample T-test'];
-                    } else if (fourthChoice === "Two Independent Groups") {
-                        return ['Independent-sample T-test'];
-                    } else if (fourthChoice === "Two Related (Paired) Groups") {
-                        return ['Related-sample T-test (Paired T-test)'];
-                    }
-                } else if (thirdChoice === "More Than Two Groups") {
-                    if (fourthChoice === "Independent Groups") {
-                        return ['One-way ANOVA'];
-                    } else if (fourthChoice === "Independent Groups With Multiple Factors") {
-                        return ['Factorial ANOVA'];
-                    } else if (fourthChoice === "Independent Groups Adjusting For Covariates") {
-                        return ['ANCOVA'];
-                    } else if (fourthChoice === "For Multiple Dependent Variables") {
-                        return ['MANOVA'];
-                    }
-                }
-            }
-        }
-        
-        // 如果没有匹配的路径，返回空数组（隐藏所有方法）
-        return [];
+        collectResults(node);
+        return [...methods];
     }
 
     // 显示结果
@@ -540,59 +381,44 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 从决策树中提取所有统计方法
     function extractMethodsFromDecisionTree() {
-        // 创建方法集合，用于存储所有唯一的方法
-        const methods = {
-            continuous: new Set(),
-            categorical: new Set(),
-            mixed: new Set()
-        };
-        
-        // 递归函数，用于遍历决策树并提取所有方法
-        function traverseTree(node) {
-            if (!node || !node.options) return;
-            
+        const categories = new Map();
+
+        function collectResults(node, category, visitedNodes = new Set()) {
+            if (!node?.options || visitedNodes.has(node)) return;
+            visitedNodes.add(node);
+
             node.options.forEach(option => {
                 if (option.result) {
-                    // 使用英文版本作为键值
                     const resultEn = option.result.en || option.result;
-                    
-                    // 根据路径确定方法类别
-                    let category;
-                    if (resultEn.includes('Chi-square')) {
-                        category = 'categorical';
-                    } else if (resultEn.includes('Linear Regression') || 
-                             resultEn === 'Correlation' || 
-                             resultEn === 'Factor Analysis' || 
-                             resultEn === 'Mixture Modeling (LPA)' ||
-                             resultEn === 'Path Analysis' ||
-                             resultEn === 'Structural Equation Modeling(SEM)' ||
-                             resultEn === 'Mediation' ||
-                             resultEn === 'Moderation') {
-                        category = 'continuous';
-                    } else {
-                        category = 'mixed';
-                    }
-                    
-                    // 添加到对应的集合中（存储完整的翻译对象）
-                    methods[category].add(JSON.stringify(option.result));
+                    categories.get(category)?.set(resultEn, option.result);
                 }
-                
-                // 如果有下一个节点，继续遍历
                 if (option.next) {
-                    traverseTree(decisionTreeMultiLang[option.next]);
+                    collectResults(decisionTreeMultiLang[option.next], category, visitedNodes);
                 }
             });
         }
-        
-        // 从根节点开始遍历
-        traverseTree(decisionTreeMultiLang.root);
-        
-        // 将 JSON 字符串转回对象
-        Object.keys(methods).forEach(key => {
-            methods[key] = Array.from(methods[key]).map(str => JSON.parse(str));
+
+        // Each top-level branch owns its category, so method names do not
+        // need a separate classification list in the UI code.
+        decisionTreeMultiLang.root.options.forEach(rootOption => {
+            if (!rootOption.category) return;
+            if (!categories.has(rootOption.category)) {
+                categories.set(rootOption.category, new Map());
+            }
+            if (rootOption.next) {
+                collectResults(decisionTreeMultiLang[rootOption.next], rootOption.category, new Set());
+            }
+            if (rootOption.result) {
+                categories.get(rootOption.category).set(
+                    rootOption.result.en || rootOption.result,
+                    rootOption.result
+                );
+            }
         });
-        
-        return methods;
+
+        return new Map(
+            [...categories].map(([category, methods]) => [category, [...methods.values()]])
+        );
     }
 
     // 生成统计方法列表
@@ -603,91 +429,37 @@ document.addEventListener('DOMContentLoaded', () => {
         // 清空方法容器
         methodsContainer.innerHTML = '';
         
-        // 创建连续变量分析类别
-        const continuousCategory = document.createElement('div');
-        continuousCategory.className = 'method-category';
-        continuousCategory.innerHTML = `<h2>${t(uiTranslations.continuousCategory)}</h2>`;
-        
-        const continuousGroup = document.createElement('div');
-        continuousGroup.className = 'method-group';
-        
-        methods.continuous.forEach(method => {
-            const methodItem = document.createElement('div');
-            methodItem.className = 'method-item';
-            methodItem.dataset.category = 'continuous';
-            const methodEn = method.en || method;
-            methodItem.dataset.method = methodEn;
-            methodItem.textContent = t(method);
-            
-            // 新增：添加点击事件
-            methodItem.addEventListener('click', () => {
-                // 如果是Simple Linear Regression且为绿色高亮状态，跳转到教程页面
-                if (methodEn === 'Simple Linear Regression' && methodItem.classList.contains('recommended')) {
-                    window.location.href = 'simpleLinearRegression.html';
-                } else {
-                showMethodPath(methodEn);
-                }
+        decisionTreeMultiLang.root.options.forEach(rootOption => {
+            const category = document.createElement('div');
+            category.className = 'method-category';
+
+            const heading = document.createElement('h2');
+            heading.textContent = t(rootOption.categoryLabel || rootOption.text);
+            category.appendChild(heading);
+
+            const group = document.createElement('div');
+            group.className = 'method-group';
+
+            (methods.get(rootOption.category) || []).forEach(method => {
+                const methodItem = document.createElement('div');
+                const methodEn = method.en || method;
+                methodItem.className = 'method-item';
+                methodItem.dataset.category = rootOption.category;
+                methodItem.dataset.method = methodEn;
+                methodItem.textContent = t(method);
+                methodItem.addEventListener('click', () => {
+                    if (methodEn === 'Simple Linear Regression' && methodItem.classList.contains('recommended')) {
+                        window.location.href = 'simpleLinearRegression.html';
+                    } else {
+                        showMethodPath(methodEn);
+                    }
+                });
+                group.appendChild(methodItem);
             });
-            
-            continuousGroup.appendChild(methodItem);
+
+            category.appendChild(group);
+            methodsContainer.appendChild(category);
         });
-        
-        continuousCategory.appendChild(continuousGroup);
-        methodsContainer.appendChild(continuousCategory);
-        
-        // 创建分类变量分析类别
-        const categoricalCategory = document.createElement('div');
-        categoricalCategory.className = 'method-category';
-        categoricalCategory.innerHTML = `<h2>${t(uiTranslations.categoricalCategory)}</h2>`;
-        
-        const categoricalGroup = document.createElement('div');
-        categoricalGroup.className = 'method-group';
-        
-        methods.categorical.forEach(method => {
-            const methodItem = document.createElement('div');
-            methodItem.className = 'method-item';
-            methodItem.dataset.category = 'categorical';
-            const methodEn = method.en || method;
-            methodItem.dataset.method = methodEn;
-            methodItem.textContent = t(method);
-            
-            // 新增：添加点击事件
-            methodItem.addEventListener('click', () => {
-                showMethodPath(methodEn);
-            });
-            
-            categoricalGroup.appendChild(methodItem);
-        });
-        
-        categoricalCategory.appendChild(categoricalGroup);
-        methodsContainer.appendChild(categoricalCategory);
-        
-        // 创建混合变量分析类别
-        const mixedCategory = document.createElement('div');
-        mixedCategory.className = 'method-category';
-        mixedCategory.innerHTML = `<h2>${t(uiTranslations.mixedCategory)}</h2>`;
-        
-        const mixedGroup = document.createElement('div');
-        mixedGroup.className = 'method-group';
-        
-        methods.mixed.forEach(method => {
-            const methodItem = document.createElement('div');
-            methodItem.className = 'method-item';
-            methodItem.dataset.category = 'mixed';
-            const methodEn = method.en || method;
-            methodItem.dataset.method = methodEn;
-            methodItem.textContent = t(method);
-            
-            // 新增：添加点击事件
-            methodItem.addEventListener('click', () => {
-                showMethodPath(methodEn);
-            });
-            
-            mixedGroup.appendChild(methodItem);
-        });
-        
-        mixedCategory.appendChild(mixedGroup);
-        methodsContainer.appendChild(mixedCategory);
     }
 
     // 初始化语言
