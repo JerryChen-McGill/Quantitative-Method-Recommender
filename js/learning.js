@@ -125,6 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
         homeHeader.hidden = screen !== 'home';
         screenBackButton.hidden = screen === 'home';
         renderBackButton();
+        renderCurrentScreen();
     }
 
     function renderBackButton() {
@@ -144,7 +145,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function showHome(mode) {
         homeMode = mode || homeMode;
         setScreen('home');
-        renderHome();
     }
 
     function renderHome() {
@@ -476,7 +476,6 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             setScreen('home');
         }
-        renderCurrentScreen();
     }
 
     init();
