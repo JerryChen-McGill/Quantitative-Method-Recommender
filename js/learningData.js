@@ -81,64 +81,111 @@ const learningSeriesData = [
         accent: 'relationship',
         scenes: [
             {
-                id: 'single-mutual-interest-logistic',
-                level: { en: 'Beginner', zh: '初级' },
-                title: { en: 'A good conversation, then silence', zh: '聊得不错，然后没下文' },
-                methodId: 'Logistic Regression',
+                id: 'single-conversation-comfort-slr',
+                learningMode: 'four-level',
+                level: { en: 'Beginner · four levels', zh: '初级 · 四个 Level' },
+                title: { en: 'Does meeting more people make conversation easier?', zh: '多认识人，真的会更容易聊得自在吗？' },
+                methodId: 'Simple Linear Regression',
                 hook: {
-                    en: 'After a few promising conversations go nowhere, Zhou Yu wants to know what is associated with both people choosing to stay in touch.',
-                    zh: '几次聊得不错的认识都没有后续，周屿想知道：哪些因素与双方都愿意继续联系有关？'
+                    en: 'One focused task for Zhou Yu: examine whether social opportunities are linearly associated with conversation comfort.',
+                    zh: '周屿收到一项具体任务：检验社交机会的多少，是否与交流舒适度呈线性关系。'
                 },
-                scene: {
-                    en: 'Zhou Yu, a graduate student, has heard every theory: “be more outgoing,” “find someone with the same hobbies,” “just meet more people.” He joins an opt-in, anonymous study of adult university students. The outcome records whether both people said they were open to another conversation.',
-                    zh: '研究生周屿听过各种说法：“再外向一点”“找兴趣相同的人”“多认识些人就行”。他参加了一项面向成年大学生的自愿匿名研究，结果记录的是双方是否都愿意再聊一次。'
+                brief: {
+                    en: 'Zhou Yu is curious why he is still single. A friend says, “Just go to more events.” Instead of treating that as a universal rule, Zhou Yu wants to examine one narrower question: among students who are open to meeting someone, is the number of low-pressure social events attended in the past month associated with how comfortable they felt in a new conversation? Use the four levels below to analyze the same fictional dataset and write a careful conclusion.',
+                    zh: '周屿很好奇自己为什么还单身。朋友说：“多参加活动就好了。”他不想把这句话当成普遍规律，而是先检验一个更具体的问题：在愿意认识新朋友的学生中，上个月参加低压力社交活动的次数，是否与他们在新对话中的自在程度有关？请用下面四个 Level 分析同一份虚构数据，并写出谨慎的结论。'
                 },
-                dialogue: [
-                    { speaker: { en: 'Zhou Yu', zh: '周屿' }, text: { en: 'I keep hearing that one personality type has it easy. I want to know what is actually related to two people choosing to stay in touch.', zh: '我总听人说，某种性格的人更容易找到对象。我想知道，究竟哪些因素和双方都愿意继续联系有关。' } },
-                    { speaker: { en: 'Anqi · Friend', zh: '安琪 · 朋友' }, text: { en: 'The study asks both people separately whether they want another conversation. Nobody is ranked, and the responses are anonymous.', zh: '这项研究会分别询问双方是否愿意再聊一次。数据匿名，也不会给任何人排名。' } },
-                    { speaker: { en: 'Zhou Yu', zh: '周屿' }, text: { en: 'The outcome is yes or no. We also have shared-interest scores, conversation comfort, and how many social events people attended.', zh: '结果是“是”或“否”。我们还记录了共同兴趣评分、交流舒适度，以及参加社交活动的次数。' } },
-                    { speaker: { en: 'Anqi · Friend', zh: '安琪 · 朋友' }, text: { en: 'Several predictors, one binary outcome. Which method should we use to study this?', zh: '多个预测变量，一个二分类结果。该用哪种方法来分析？' } }
+                predictor: { en: 'X · social events attended last month', zh: 'X · 上个月参加低压力社交活动的次数' },
+                outcome: { en: 'Y · mean conversation-comfort score (0–10)', zh: 'Y · 平均交流舒适度评分（0–10）' },
+                dataset: [
+                    { id: 'S01', x: 1, y: 3 }, { id: 'S02', x: 2, y: 7 },
+                    { id: 'S03', x: 3, y: 4 }, { id: 'S04', x: 4, y: 8 },
+                    { id: 'S05', x: 5, y: 4 }, { id: 'S06', x: 6, y: 8 },
+                    { id: 'S07', x: 7, y: 6 }, { id: 'S08', x: 8, y: 10 },
+                    { id: 'S09', x: 9, y: 6 }, { id: 'S10', x: 10, y: 9 }
                 ],
-                dataLabel: { en: 'Variables in the fictional study', zh: '虚构研究中的变量' },
-                data: [
-                    { label: { en: 'Outcome', zh: '结果变量' }, value: { en: 'Both willing to reconnect: yes / no', zh: '双方都愿意继续联系：是／否' } },
-                    { label: { en: 'Predictor 1', zh: '预测变量 1' }, value: { en: 'Shared-interest score', zh: '共同兴趣评分' } },
-                    { label: { en: 'Predictor 2', zh: '预测变量 2' }, value: { en: 'Conversation comfort', zh: '交流舒适度' } },
-                    { label: { en: 'Predictor 3', zh: '预测变量 3' }, value: { en: 'Number of social events attended', zh: '参加社交活动的次数' } }
-                ],
-                question: {
-                    prompt: {
-                        en: 'The outcome has two possible values (yes or no), and the study considers several predictors. Which listed method fits?',
-                        zh: '结果只有两种取值（是或否），研究同时考察多个预测变量。网站列出的方法中，哪一种适合？'
+                model: { intercept: 4, slope: 0.454545, rSquared: 0.3514 },
+                levels: [
+                    {
+                        title: { en: 'See the pattern', zh: '看见数据关系' },
+                        badge: { en: 'LEVEL 1 · BEGINNER', zh: 'LEVEL 1 · 初级' },
+                        lesson: {
+                            en: 'Simple linear regression uses one predictor X to estimate a continuous outcome Y with a straight line. First inspect the scatterplot: do the points tend to rise, fall, or show no clear linear direction?',
+                            zh: '简单线性回归用一个预测变量 X，通过一条直线估计连续结果 Y。先看散点图：点整体上升、下降，还是看不出明确的线性方向？'
+                        },
+                        interaction: 'trend',
+                        prompt: { en: 'What broad pattern do these points show?', zh: '这些数据点整体呈现什么趋势？' },
+                        options: [
+                            { id: 'positive', label: { en: 'A positive linear trend', zh: '正向线性趋势' } },
+                            { id: 'negative', label: { en: 'A negative linear trend', zh: '负向线性趋势' } },
+                            { id: 'none', label: { en: 'No visible direction', zh: '看不出方向' } }
+                        ],
+                        correct: 'positive',
+                        feedback: {
+                            en: 'The points tend upward overall. A fitted line summarizes this pattern; it does not prove that attending events causes comfort to rise.',
+                            zh: '数据点整体向上。拟合线可以概括这种趋势，但不能证明参加活动会导致交流舒适度提高。'
+                        }
                     },
-                    options: ['Multiple Linear Regression', 'Logistic Regression', 'Correlation'],
-                    correct: 'Logistic Regression'
-                },
-                explanation: {
-                    en: 'Logistic regression models the probability of a categorical outcome such as yes/no. It can show how several recorded factors relate to the outcome, but it cannot decide someone’s worth or guarantee a relationship.',
-                    zh: '逻辑回归用于分析“是／否”这类分类结果发生的概率。它能考察多个记录因素与结果的关系，但不能给一个人打分，也不能保证一段关系会发生。'
-                },
-                analysisResult: {
-                    en: 'Simulated model output: conversation comfort OR = 1.74, p = .003; shared-interest score OR = 1.38, p = .02; event count OR = 1.05, p = .48. These are practice values, not findings about real students.',
-                    zh: '模拟模型结果：交流舒适度 OR = 1.74，p = .003；共同兴趣评分 OR = 1.38，p = .02；活动次数 OR = 1.05，p = .48。这些是练习数据，不是对真实学生的研究结论。'
-                },
-                interpretationQuestion: { en: 'Which interpretation is supported by this model?', zh: '这个模型支持哪种解释？' },
-                interpretationOptions: [
-                    { id: 'correct', label: { en: 'Comfort is associated with higher odds of mutual follow-up, controlling for the other listed predictors; this is not proof of cause.', zh: '控制其他预测变量后，交流舒适度与更高的双向后续联系胜算相关；这不能证明因果。' } },
-                    { id: 'cause', label: { en: 'Improving comfort will definitely cause a relationship to form.', zh: '提高交流舒适度一定会导致两个人建立关系。' } },
-                    { id: 'destiny', label: { en: 'The model can determine whether Zhou Yu personally will find a partner.', zh: '这个模型能判断周屿本人一定能不能找到对象。' } }
-                ],
-                finalChoice: {
-                    prompt: { en: 'How will you respond to Zhou Yu?', zh: '你准备怎样回应周屿？' },
-                    options: [
-                        { label: { en: 'Share the group-level associations and remind him they are not a formula for an individual.', zh: '告诉他群体层面的相关结果，并说明这不是个人脱单公式。' }, response: { en: 'Zhou Yu decides to try a small shared-interest gathering because it sounds comfortable to him, not because the model guarantees an outcome.', zh: '周屿决定试试自己觉得自在的兴趣活动；他是按自己的意愿选择，而不是把模型当成结果保证。' } },
-                        { label: { en: 'Tell him to copy the profile with the highest predicted probability.', zh: '让他照着预测概率最高的人设改变自己。' }, response: { en: 'Anqi points out that the model describes associations in a group; it is not a template for a person.', zh: '安琪提醒你，模型描述的是群体中的关联，不是要求某个人照着改变的模板。' } }
-                    ]
-                },
-                decision: {
-                    en: 'The first model does not support Zhou Yu’s theory that event count alone explains the outcome. He asks to see whether the relationship differs by meeting context. His next question is about moderation.',
-                    zh: '初步模型并不支持“参加活动次数就能解释结果”这个猜想。周屿接着想知道：这些关系会不会因认识对方的场景不同而改变？下一集进入调节分析。'
-                }
+                    {
+                        title: { en: 'Read the equation', zh: '读懂回归方程' },
+                        badge: { en: 'LEVEL 2 · INTERMEDIATE', zh: 'LEVEL 2 · 中级' },
+                        lesson: {
+                            en: 'The fitted line is ŷ = 4.00 + 0.45X. The slope describes the estimated change in Y for a one-unit increase in X. Use the slider to see a prediction at different event counts.',
+                            zh: '拟合线为 ŷ = 4.00 + 0.45X。斜率表示 X 每增加一个单位时，Y 的预测均值如何变化。拖动滑块，查看不同活动次数对应的预测值。'
+                        },
+                        interaction: 'prediction',
+                        prompt: { en: 'Which interpretation of the slope is best?', zh: '下面哪种斜率解释最合适？' },
+                        options: [
+                            { id: 'correct', label: { en: 'Each additional event is associated with about 0.45 points higher predicted comfort, on average.', zh: '平均而言，每多参加一次活动，预测的交流舒适度约高 0.45 分。' } },
+                            { id: 'causal', label: { en: 'Each event causes every student’s comfort score to rise by 0.45.', zh: '每参加一次活动，就会使每位学生的舒适度提高 0.45 分。' } },
+                            { id: 'intercept', label: { en: 'The score must be 4.00 for every student who attends no events.', zh: '没有参加活动的学生，评分一定都是 4.00。' } }
+                        ],
+                        correct: 'correct',
+                        feedback: {
+                            en: 'The slope describes an average association in this sample. It is not a guaranteed change for an individual and does not establish causation.',
+                            zh: '斜率描述的是样本中的平均关联，不是对某个个体的保证，也不能单独说明因果。'
+                        }
+                    },
+                    {
+                        title: { en: 'Judge the fit', zh: '判断模型拟合' },
+                        badge: { en: 'LEVEL 3 · ADVANCED', zh: 'LEVEL 3 · 高级' },
+                        lesson: {
+                            en: 'For this practice dataset, R² = 0.35. R² summarizes the share of sample variation in Y accounted for by the fitted linear model. It does not tell us why Zhou Yu is single.',
+                            zh: '这份练习数据的 R² = 0.35。R² 概括拟合模型解释了样本中多少 Y 的变异；它不能解释周屿为什么单身。'
+                        },
+                        interaction: 'r-squared',
+                        prompt: { en: 'What does R² = 0.35 mean here?', zh: '这里的 R² = 0.35 应该怎样理解？' },
+                        options: [
+                            { id: 'correct', label: { en: 'About 35% of the observed variation in conversation-comfort scores is accounted for by this fitted line in the sample.', zh: '在这份样本中，这条拟合线解释了交流舒适度评分约 35% 的变异。' } },
+                            { id: 'people', label: { en: '35% of students will find a partner if they attend more events.', zh: '只要多参加活动，就有 35% 的学生会找到对象。' } },
+                            { id: 'quality', label: { en: 'The predictions are 35% accurate for every student.', zh: '这个模型对每位学生的预测都准确 35%。' } }
+                        ],
+                        correct: 'correct',
+                        feedback: {
+                            en: 'R² is about variation in the outcome within the sample. It is not a success rate, a causal effect, or an individual prediction guarantee.',
+                            zh: 'R² 说的是样本中结果变量的变异，不是脱单成功率、因果效应，也不是对个人预测的保证。'
+                        }
+                    },
+                    {
+                        title: { en: 'Calculate and report', zh: '计算并形成结论' },
+                        badge: { en: 'LEVEL 4 · MASTER', zh: 'LEVEL 4 · 精通' },
+                        lesson: {
+                            en: 'Ordinary Least Squares chooses the line that minimizes the sum of squared residuals. For these data, x̄ = 5.5, ȳ = 6.5, Sxx = 82.5, and Sxy = 37.5. So β₁ = Sxy/Sxx = 0.455 and β₀ = ȳ − β₁x̄ = 4.00.',
+                            zh: '普通最小二乘法（OLS）选择一条使残差平方和最小的直线。此数据中 x̄ = 5.5、ȳ = 6.5、Sxx = 82.5、Sxy = 37.5。因此 β₁ = Sxy/Sxx = 0.455，β₀ = ȳ − β₁x̄ = 4.00。'
+                        },
+                        interaction: 'ols',
+                        prompt: { en: 'Using β₁ = Sxy / Sxx, what slope do these data give (rounded to two decimals)?', zh: '使用 β₁ = Sxy / Sxx，这组数据的斜率是多少（四舍五入到小数点后两位）？' },
+                        options: [
+                            { id: 'correct', label: { en: '0.45 comfort-score points per event', zh: '每次活动对应 0.45 个舒适度评分点' } },
+                            { id: 'intercept', label: { en: '4.00 comfort-score points per event', zh: '每次活动对应 4.00 个舒适度评分点' } },
+                            { id: 'r2', label: { en: '0.35 comfort-score points per event', zh: '每次活动对应 0.35 个舒适度评分点' } }
+                        ],
+                        correct: 'correct',
+                        feedback: {
+                            en: 'β₁ = 37.5 / 82.5 = 0.45, and β₀ = 6.5 − 0.45 × 5.5 = 4.00, so ŷ = 4.00 + 0.45X. Before inference, check linearity, independent observations, roughly constant residual variance, and residual normality. The sample shows an association; it does not explain why Zhou Yu is single or show that events cause a relationship.',
+                            zh: 'β₁ = 37.5 / 82.5 = 0.45，β₀ = 6.5 − 0.45 × 5.5 = 4.00，因此 ŷ = 4.00 + 0.45X。进行推断前，要检查线性、观测独立、残差方差大致恒定，以及残差正态性。样本呈现的是关联，不能解释周屿单身的原因，也不能证明参加活动会带来恋爱关系。'
+                        }
+                    }
+                ]
             }
         ]
     },

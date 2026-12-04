@@ -656,6 +656,85 @@ body.learning-page {
     margin-top: 15px;
 }
 
+.mission-brief,
+.level-content-card {
+    margin: 15px 0;
+    padding: 17px;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    background: #fff;
+}
+
+.mission-brief { background: #f8fafc; }
+.mission-brief h2, .level-content-card h2 { margin-bottom: 9px; color: #1e293b; font-size: 17px; }
+.mission-brief > p, .level-lesson-text { color: #475569; font-size: 14px; line-height: 1.65; }
+.mission-variables { display: grid; gap: 5px; margin-top: 13px; }
+.mission-variables p { color: #334155; font-size: 13px; font-weight: 650; }
+.regression-data-table { max-width: 360px; }
+.regression-data-table td, .regression-data-table th { text-align: center; }
+
+.level-navigation {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    margin: 18px 0;
+}
+
+.level-nav-button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 52px;
+    padding: 9px 11px;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    background: #fff;
+    color: #64748b;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    text-align: left;
+}
+
+.level-nav-button.is-current { border-color: #818cf8; background: #eef2ff; color: #3730a3; }
+.level-nav-button.is-done { border-color: #86efac; color: #166534; }
+.level-nav-number { display: grid; flex: 0 0 25px; width: 25px; height: 25px; place-items: center; border-radius: 50%; background: #f1f5f9; font-weight: 800; }
+.level-nav-button.is-current .level-nav-number { background: #4f46e5; color: #fff; }
+.level-nav-button.is-done .level-nav-number { background: #dcfce7; }
+.level-content-card { margin-top: 0; }
+.level-content-badge { margin-bottom: 5px; color: #6366f1; font-size: 11px; font-weight: 800; letter-spacing: .07em; }
+.level-activity { margin: 17px 0; padding: 14px; border-radius: 11px; background: #f8fafc; }
+.regression-chart-wrap { width: 100%; overflow-x: auto; }
+.regression-chart-wrap svg { display: block; width: 100%; min-width: 410px; height: auto; }
+.chart-grid-line { stroke: #e2e8f0; stroke-width: 1; }
+.chart-axis-line { stroke: #64748b; stroke-width: 1.5; }
+.chart-axis-label { fill: #64748b; font: 11px sans-serif; }
+.chart-axis-title { fill: #475569; font: 12px sans-serif; }
+.chart-point { fill: #6366f1; stroke: #fff; stroke-width: 2; }
+.chart-fit-line { stroke: #e879a9; stroke-width: 3; }
+.chart-residual-line { stroke: #f59e0b; stroke-width: 2; stroke-dasharray: 4 3; opacity: .9; }
+.prediction-demo { display: grid; gap: 9px; }
+.prediction-label { color: #475569; font-size: 13px; font-weight: 650; }
+.prediction-demo input { width: 100%; accent-color: #4f46e5; }
+.prediction-output { padding: 10px; border-radius: 8px; background: #eef2ff; color: #3730a3; font-size: 20px; font-weight: 750; text-align: center; }
+.interpretation-note { margin-top: 12px; color: #64748b; font-size: 12px; line-height: 1.55; }
+.stat-highlight { display: flex; align-items: baseline; gap: 12px; color: #4338ca; }
+.stat-highlight span { font-size: 15px; font-weight: 750; }
+.stat-highlight strong { font-size: 36px; }
+.ols-steps { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 15px; color: #475569; font-size: 13px; }
+.ols-steps strong { color: #1e293b; text-align: right; }
+.level-question { margin: 17px 0 10px; color: #334155; font-size: 15px; }
+.level-answer-options { display: grid; gap: 8px; }
+.level-answer-options .answer-option { text-align: left; line-height: 1.45; }
+.next-level-button { margin-top: 15px; }
+
+@media (max-width: 620px) {
+    .level-navigation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .level-nav-button { min-height: 46px; }
+    .ols-steps { grid-template-columns: 1fr; gap: 3px; }
+    .ols-steps strong { margin-bottom: 8px; text-align: left; }
+}
+
 @media (max-width: 620px) {
     .learning-header {
         flex-direction: row;

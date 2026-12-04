@@ -30,10 +30,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
             return {
                 completedScenes: saved && saved.completedScenes && typeof saved.completedScenes === 'object' ? saved.completedScenes : {},
-                masteredMethods: saved && saved.masteredMethods && typeof saved.masteredMethods === 'object' ? saved.masteredMethods : {}
+                masteredMethods: saved && saved.masteredMethods && typeof saved.masteredMethods === 'object' ? saved.masteredMethods : {},
+                completedLevels: saved && saved.completedLevels && typeof saved.completedLevels === 'object' ? saved.completedLevels : {}
             };
         } catch {
-            return { completedScenes: {}, masteredMethods: {} };
+            return { completedScenes: {}, masteredMethods: {}, completedLevels: {} };
         }
     }
 
@@ -274,7 +275,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function openLesson(scene, source) {
         currentScene = scene;
         lessonSource = source;
-        lessonState = { phase: 'dialogue', lineIndex: 0, methodFeedback: '', interpretationFeedback: '', decisionIndex: null };
+        lessonState = scene.learningMode === 'four-level'
+            ? { currentLevel: 0, answers: {} }
+            : { phase: 'dialogue', lineIndex: 0, methodFeedback: '', interpretationFeedback: '', decisionIndex: null };
         setScreen('lesson');
     }
 
@@ -291,6 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderLesson() {
         if (!currentScene || !lessonState) return;
         renderBackButton();
+        if (currentScene.learningMode === 'four-level') return renderFourLevelLesson(currentScene);
         const scene = currentScene;
         lessonContent.innerHTML = '';
         const article = element('article', 'lesson-article');
@@ -415,6 +419,199 @@ document.addEventListener('DOMContentLoaded', () => {
             article.appendChild(evidence);
         }
         lessonContent.appendChild(article);
+    }
+
+    function renderFourLevelLesson(scene) {
+        const levelIndex = lessonState.currentLevel || 0;
+        const level = scene.levels[levelIndex];
+        const savedLevels = Array.isArray(progress.completedLevels[scene.id]) ? progress.completedLevels[scene.id] : [];
+        const doneLevels = new Set(savedLevels);
+        const article = element('article', 'lesson-article four-level-lesson');
+        lessonContent.innerHTML = '';
+        const top = element('div', 'lesson-topline');
+        top.append(element('span', 'level-tag', text(scene.level)), element('span', 'method-chip', methodLabel(scene.methodId)));
+        article.append(top, element('h1', '', text(scene.title)));
+
+        const brief = element('section', 'mission-brief');
+        brief.append(element('h2', '', language === 'en' ? 'One task · four levels' : '一份任务 · 四个 Level'));
+        brief.append(element('p', '', text(scene.brief)));
+        const variables = element('div', 'mission-variables');
+        variables.append(element('p', '', text(scene.predictor)), element('p', '', text(scene.outcome)));
+        brief.appendChild(variables);
+        const dataDetails = element('details', 'evidence-card');
+        dataDetails.open = true;
+        dataDetails.appendChild(element('summary', '', language === 'en' ? 'Practice dataset · 10 fictional records' : '练习数据 · 10 条虚构记录'));
+        const table = element('table', 'evidence-table regression-data-table');
+        const thead = element('thead');
+        const headRow = element('tr');
+        headRow.append(element('th', '', 'ID'), element('th', '', 'X'), element('th', '', 'Y'));
+        thead.appendChild(headRow);
+        const tbody = element('tbody');
+        scene.dataset.forEach(row => {
+            const tr = element('tr');
+            tr.append(element('th', '', row.id), element('td', '', row.x), element('td', '', row.y));
+            tbody.appendChild(tr);
+        });
+        table.append(thead, tbody);
+        dataDetails.appendChild(table);
+        brief.appendChild(dataDetails);
+        article.appendChild(brief);
+
+        const nav = element('nav', 'level-navigation');
+        nav.setAttribute('aria-label', language === 'en' ? 'Task levels' : '任务关卡');
+        scene.levels.forEach((item, index) => {
+            const button = element('button', 'level-nav-button' + (index === levelIndex ? ' is-current' : '') + (doneLevels.has(index) ? ' is-done' : ''));
+            button.type = 'button';
+            button.append(element('span', 'level-nav-number', doneLevels.has(index) ? '✓' : String(index + 1)), element('span', 'level-nav-title', text(item.title)));
+            button.setAttribute('aria-current', index === levelIndex ? 'step' : 'false');
+            button.addEventListener('click', () => { lessonState.currentLevel = index; renderLesson(); });
+            nav.appendChild(button);
+        });
+        article.insertBefore(nav, brief);
+
+        const card = element('section', 'level-content-card');
+        card.append(element('p', 'level-content-badge', text(level.badge)), element('h2', '', text(level.title)), element('p', 'level-lesson-text', text(level.lesson)));
+        const activity = element('div', 'level-activity');
+        if (level.interaction === 'trend') {
+            activity.appendChild(renderRegressionChart(scene, false));
+            const toggle = element('button', 'text-button', lessonState.showFitLine
+                ? (language === 'en' ? 'Hide fitted line' : '隐藏拟合线')
+                : (language === 'en' ? 'Show fitted line' : '显示拟合线'));
+            toggle.type = 'button';
+            toggle.addEventListener('click', () => { lessonState.showFitLine = !lessonState.showFitLine; renderLesson(); });
+            activity.appendChild(toggle);
+        } else if (level.interaction === 'prediction') {
+            const controls = element('div', 'prediction-demo');
+            const label = element('label', 'prediction-label');
+            label.htmlFor = 'event-count-slider';
+            label.textContent = language === 'en' ? 'Events attended last month' : '上个月参加活动次数';
+            const slider = document.createElement('input');
+            slider.type = 'range'; slider.min = '1'; slider.max = '10'; slider.step = '1'; slider.id = 'event-count-slider';
+            slider.value = String(lessonState.sliderValue || 6);
+            const output = element('output', 'prediction-output');
+            const updatePrediction = () => {
+                lessonState.sliderValue = Number(slider.value);
+                output.textContent = 'X = ' + slider.value + '  →  ŷ = ' + (scene.model.intercept + scene.model.slope * Number(slider.value)).toFixed(2);
+            };
+            slider.addEventListener('input', updatePrediction);
+            updatePrediction();
+            controls.append(label, slider, output);
+            activity.appendChild(controls);
+            activity.appendChild(element('p', 'interpretation-note', language === 'en'
+                ? 'The intercept is the model’s prediction at X = 0, outside the observed range (1–10). Avoid treating it as a well-supported real-world estimate.'
+                : '截距是 X = 0 时的模型预测，但观测范围是 1–10。不要把它当作有充分数据支持的现实估计。'));
+        } else if (level.interaction === 'r-squared') {
+            const stat = element('div', 'stat-highlight');
+            stat.append(element('span', '', 'R²'), element('strong', '', scene.model.rSquared.toFixed(2)));
+            activity.append(stat, renderRegressionChart(scene, true));
+            activity.appendChild(element('p', 'interpretation-note', language === 'en'
+                ? 'A residual is observed Y − predicted Ŷ. For X = 6, Y = 8 and Ŷ ≈ 6.73, so the residual is about 1.27. R² = 1 − (sum of squared residuals / total sum of squares) = 1 − 31.45 / 48.50 ≈ 0.35.'
+                : '残差 = 实际 Y − 预测 Ŷ。例如 X = 6 时，Y = 8、Ŷ ≈ 6.73，残差约为 1.27。R² = 1 −（残差平方和 / 总离差平方和）= 1 − 31.45 / 48.50 ≈ 0.35。'));
+        } else if (level.interaction === 'ols') {
+            const steps = element('div', 'ols-steps');
+            [
+                ['x̄', '5.50'], ['ȳ', '6.50'], ['Sxx = Σ(x − x̄)²', '82.50'], ['Sxy = Σ(x − x̄)(y − ȳ)', '37.50'],
+                ['β₁ = Sxy / Sxx', '0.455'], ['β₀ = ȳ − β₁x̄', '4.00'], [language === 'en' ? 'Fitted line' : '回归线', 'ŷ = 4.00 + 0.45X']
+            ].forEach(([label, value]) => steps.append(element('span', '', label), element('strong', '', value)));
+            activity.appendChild(steps);
+            activity.appendChild(element('p', 'interpretation-note', language === 'en'
+                ? 'For inference, check linearity, independent observations, roughly constant residual variance, and residual normality. These assumptions do not make an observational association causal.'
+                : '进行统计推断时，要检查线性、观测独立、残差方差大致恒定，以及残差正态性。这些假设也不会把观察性关联变成因果关系。'));
+        }
+        card.appendChild(activity);
+        card.appendChild(element('h3', 'level-question', text(level.prompt)));
+        const options = element('div', 'level-answer-options');
+        level.options.forEach(option => {
+            const button = element('button', 'answer-option', text(option.label));
+            button.type = 'button';
+            const answered = lessonState.answers[levelIndex] || (doneLevels.has(levelIndex) ? level.correct : null);
+            if (answered) {
+                button.disabled = true;
+                if (option.id === level.correct) button.classList.add('is-correct');
+            } else if (lessonState.lastAttempt && lessonState.lastAttempt[levelIndex] === option.id) {
+                button.classList.add('is-incorrect');
+            }
+            button.addEventListener('click', () => {
+                if (option.id === level.correct) {
+                    lessonState.answers[levelIndex] = option.id;
+                    const updated = new Set(Array.isArray(progress.completedLevels[scene.id]) ? progress.completedLevels[scene.id] : []);
+                    updated.add(levelIndex);
+                    progress.completedLevels[scene.id] = [...updated].sort();
+                    if (progress.completedLevels[scene.id].length === scene.levels.length) {
+                        progress.completedScenes[scene.id] = true;
+                        progress.masteredMethods[scene.methodId] = true;
+                    }
+                    saveProgress();
+                } else {
+                    lessonState.lastAttempt = lessonState.lastAttempt || {};
+                    lessonState.lastAttempt[levelIndex] = option.id;
+                }
+                renderLesson();
+            });
+            options.appendChild(button);
+        });
+        card.appendChild(options);
+        const answer = lessonState.answers[levelIndex] || (doneLevels.has(levelIndex) ? level.correct : null);
+        const lastAttempt = lessonState.lastAttempt && lessonState.lastAttempt[levelIndex];
+        if (answer || lastAttempt) {
+            card.appendChild(element('p', 'answer-feedback ' + (answer ? 'is-correct-text' : 'is-incorrect-text'), answer
+                ? text(level.feedback)
+                : (language === 'en' ? 'Review the level, then try again.' : '回看本关内容后再试一次。')));
+        }
+        if (doneLevels.has(levelIndex) && levelIndex < scene.levels.length - 1) {
+            const next = element('button', 'primary-button next-level-button', language === 'en' ? 'Continue to next level →' : '继续下一 Level →');
+            next.type = 'button';
+            next.addEventListener('click', () => { lessonState.currentLevel += 1; renderLesson(); });
+            card.appendChild(next);
+        }
+        if (completed(scene.id)) card.appendChild(element('p', 'completion-note', language === 'en'
+            ? 'All four levels complete · Simple Linear Regression is now marked as learned in the method tree.'
+            : '四个 Level 均已完成 · 简单线性回归已在方法树中点亮。'));
+        article.appendChild(card);
+        lessonContent.appendChild(article);
+    }
+
+    function renderRegressionChart(scene, showFitLine) {
+        const wrap = element('div', 'regression-chart-wrap');
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 520 280');
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', language === 'en' ? 'Scatterplot of event count and conversation comfort' : '活动次数与交流舒适度散点图');
+        const add = (name, attrs) => {
+            const shape = document.createElementNS('http://www.w3.org/2000/svg', name);
+            Object.entries(attrs).forEach(([key, value]) => shape.setAttribute(key, value));
+            svg.appendChild(shape);
+            return shape;
+        };
+        const left = 54, right = 500, top = 18, bottom = 230;
+        [0, 2, 4, 6, 8, 10].forEach(value => {
+            const y = bottom - value / 10 * (bottom - top);
+            add('line', { x1: left, y1: y, x2: right, y2: y, class: 'chart-grid-line' });
+            const label = add('text', { x: left - 10, y: y + 4, 'text-anchor': 'end', class: 'chart-axis-label' }); label.textContent = String(value);
+        });
+        [0, 2, 4, 6, 8, 10].forEach(value => {
+            const x = left + value / 10 * (right - left);
+            const label = add('text', { x, y: bottom + 22, 'text-anchor': 'middle', class: 'chart-axis-label' }); label.textContent = String(value);
+        });
+        add('line', { x1: left, y1: top, x2: left, y2: bottom, class: 'chart-axis-line' });
+        add('line', { x1: left, y1: bottom, x2: right, y2: bottom, class: 'chart-axis-line' });
+        scene.dataset.forEach(row => add('circle', { cx: left + row.x / 10 * (right - left), cy: bottom - row.y / 10 * (bottom - top), r: 5, class: 'chart-point' }));
+        if (showFitLine || lessonState.showFitLine || lessonState.currentLevel === 2) {
+            const y1 = scene.model.intercept;
+            const y2 = scene.model.intercept + scene.model.slope * 10;
+            add('line', { x1: left, y1: bottom - y1 / 10 * (bottom - top), x2: right, y2: bottom - y2 / 10 * (bottom - top), class: 'chart-fit-line' });
+        }
+        if (lessonState.currentLevel === 2) {
+            scene.dataset.forEach(row => {
+                const predicted = scene.model.intercept + scene.model.slope * row.x;
+                const x = left + row.x / 10 * (right - left);
+                add('line', { x1: x, y1: bottom - row.y / 10 * (bottom - top), x2: x, y2: bottom - predicted / 10 * (bottom - top), class: 'chart-residual-line' });
+            });
+        }
+        const xlabel = add('text', { x: (left + right) / 2, y: 273, 'text-anchor': 'middle', class: 'chart-axis-title' }); xlabel.textContent = language === 'en' ? 'Social events attended (X)' : '参加社交活动次数（X）';
+        const ylabel = add('text', { x: 16, y: 124, transform: 'rotate(-90 16 124)', 'text-anchor': 'middle', class: 'chart-axis-title' }); ylabel.textContent = language === 'en' ? 'Conversation comfort (Y)' : '交流舒适度（Y）';
+        wrap.appendChild(svg);
+        return wrap;
     }
 
     function renderEvidence(scene) {
