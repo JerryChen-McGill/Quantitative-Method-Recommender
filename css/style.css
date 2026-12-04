@@ -299,6 +299,27 @@ select option:hover {
     transform: none;
 }
 
+.learning-entry {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border: 1px solid #c7d2fe;
+    border-radius: 10px;
+    background: #eef2ff;
+    color: #4338ca;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.learning-entry:hover {
+    background: #e0e7ff;
+    transform: translateY(-1px);
+}
+
 #restart-btn:hover {
     background: #667eea;
     box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
@@ -402,6 +423,10 @@ select option:hover {
     
     .header-container #restart-btn {
         align-self: flex-end;
+    }
+
+    .learning-entry {
+        align-self: flex-start;
     }
     
     .lang-btn {

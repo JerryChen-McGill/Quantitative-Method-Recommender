@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learn quantitative methods through contextual storylines.">
+    <title>Learning Studio | Quantitative Method Hub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/learning.css">
+</head>
+<body class="learning-page">
+    <div class="learning-shell">
+        <header class="learning-header">
+            <a class="back-to-hub" href="index.html" data-en="← Quantitative Method Hub" data-zh="← 定量研究方法库">← Quantitative Method Hub</a>
+            <div class="learning-header-actions">
+                <span class="learning-header-title" data-en="Learning Studio" data-zh="情境学习空间">Learning Studio</span>
+                <button id="learning-language-btn" class="lang-btn" type="button" aria-label="Switch language">中文</button>
+            </div>
+        </header>
+
+        <main>
+            <section class="learning-intro">
+                <p class="eyebrow" data-en="Choose how you want to learn" data-zh="选择你的学习路径">Choose how you want to learn</p>
+                <h1 data-en="Two ways in. One shared progress map." data-zh="两种入口，一份共同的学习进度。">Two ways in. One shared progress map.</h1>
+                <p data-en="Follow a story to meet a method in context, or start from the method tree and find the stories that teach it." data-zh="跟着故事，在情境中遇见方法；也可以从方法树出发，找到讲解它的故事关卡。">Follow a story to meet a method in context, or start from the method tree and find the stories that teach it.</p>
+            </section>
+
+            <nav class="learning-mode-switch" aria-label="Learning mode">
+                <button type="button" class="mode-button is-active" data-mode="stories" aria-pressed="true" data-en="By story" data-zh="按剧情学">By story</button>
+                <button type="button" class="mode-button" data-mode="methods" aria-pressed="false" data-en="By method" data-zh="按方法学">By method</button>
+            </nav>
+
+            <section id="story-view" class="learning-view" aria-labelledby="story-view-title">
+                <div class="view-heading">
+                    <div>
+                        <p class="eyebrow" data-en="Three ongoing series" data-zh="三条连续剧本线">Three ongoing series</p>
+                        <h2 id="story-view-title" data-en="Pick a world to step into" data-zh="选择一个你想进入的故事">Pick a world to step into</h2>
+                    </div>
+                    <p class="progress-note" data-en="Suggested order: beginner → intermediate → advanced. Jump to any available episode." data-zh="建议顺序：初级 → 中级 → 高级。已开放的关卡都可以直接进入。">Suggested order: beginner → intermediate → advanced. Jump to any available episode.</p>
+                </div>
+                <div id="series-grid" class="series-grid"></div>
+                <div id="series-detail" class="series-detail" hidden></div>
+            </section>
+
+            <section id="method-view" class="learning-view" aria-labelledby="method-view-title" hidden>
+                <div class="view-heading">
+                    <div>
+                        <p class="eyebrow" data-en="Your method map" data-zh="你的方法地图">Your method map</p>
+                        <h2 id="method-view-title" data-en="Browse the methods already in Method Hub" data-zh="浏览 Method Hub 现有的方法树">Browse the methods already in Method Hub</h2>
+                    </div>
+                    <div class="status-legend">
+                        <span><i class="status-dot mastered" aria-hidden="true">✓</i><span data-en="Completed in a story" data-zh="已在剧情中完成">Completed in a story</span></span>
+                        <span><i class="status-dot unmastered" aria-hidden="true">○</i><span data-en="Not completed yet" data-zh="尚未完成">Not completed yet</span></span>
+                    </div>
+                </div>
+                <div id="method-tree" class="learning-method-tree"></div>
+                <div id="method-scenes" class="method-scenes" hidden></div>
+            </section>
+
+            <section id="lesson-view" class="lesson-view" aria-live="polite" hidden>
+                <button id="lesson-back-button" class="text-button" type="button"></button>
+                <div id="lesson-content"></div>
+            </section>
+        </main>
+
+        <footer class="learning-footer">
+            <span data-en="Progress is saved in this browser." data-zh="学习进度保存在当前浏览器。">Progress is saved in this browser.</span>
+            <a href="index.html" data-en="Back to method recommendation" data-zh="返回方法推荐">Back to method recommendation</a>
+        </footer>
+    </div>
+
+    <script src="js/decisionTreeMultiLang.js"></script>
+    <script src="js/learningData.js"></script>
+    <script src="js/learning.js"></script>
+</body>
+</html>
