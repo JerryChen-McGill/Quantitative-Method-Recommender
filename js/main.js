@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 更新UI文本
         document.querySelector('h1 span').textContent = t(uiTranslations.title);
         document.getElementById('restart-btn').textContent = t(uiTranslations.reset);
+        updateLearningEntryLabel();
         
         // 更新语言切换按钮文本
         const langBtn = document.getElementById('lang-toggle-btn');
@@ -39,12 +40,18 @@ document.addEventListener('DOMContentLoaded', () => {
     function initLanguage() {
         document.querySelector('h1 span').textContent = t(uiTranslations.title);
         document.getElementById('restart-btn').textContent = t(uiTranslations.reset);
+        updateLearningEntryLabel();
         
         // 设置语言切换按钮文本
         const langBtn = document.getElementById('lang-toggle-btn');
         if (langBtn) {
             langBtn.textContent = currentLanguage === 'en' ? 'EN' : '中文';
         }
+    }
+
+    function updateLearningEntryLabel() {
+        const label = document.querySelector('.learning-entry [data-en][data-zh]');
+        if (label) label.textContent = label.dataset[currentLanguage];
     }
 
     // 新增：深度优先搜索算法 - 查找方法对应的路径
