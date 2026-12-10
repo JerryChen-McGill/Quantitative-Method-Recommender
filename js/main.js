@@ -439,7 +439,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 methodItem.textContent = t(method);
                 methodItem.addEventListener('click', () => {
                     if (methodEn === 'Simple Linear Regression' && methodItem.classList.contains('recommended')) {
-                        window.location.href = 'simpleLinearRegression.html';
+                        if (window.confirm(SiteI18n.t('hub.openRegressionCourse'))) {
+                            window.location.href = 'simpleLinearRegression.html';
+                        }
                     } else {
                         showMethodPath(methodEn);
                     }
