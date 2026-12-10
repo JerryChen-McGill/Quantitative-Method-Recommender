@@ -225,6 +225,10 @@
             if (englishText !== current) node.nodeValue = node.nodeValue.replace(current, englishText);
             translateTextNode(node);
         }
+        document.querySelectorAll('.mobile-level-label').forEach(label => {
+            const languageLabel = `${SiteI18n.getLanguage()}Label`;
+            label.textContent = label.dataset[languageLabel] || label.dataset.enLabel;
+        });
         const shareButton = document.getElementById('regression-share-btn');
         if (shareButton) shareButton.setAttribute('aria-label', window.regressionLanguage === 'zh' ? '分享教程' : 'Share tutorial');
         if (window.updateRegressionChartLanguage) window.updateRegressionChartLanguage();
