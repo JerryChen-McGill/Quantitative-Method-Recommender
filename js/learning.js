@@ -3,14 +3,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const home = document.getElementById('learning-home');
     const storyView = document.getElementById('story-view');
     const methodView = document.getElementById('method-view');
-    const seriesScreen = document.getElementById('series-screen');
     const methodScenesScreen = document.getElementById('method-scenes-screen');
-    const lessonScreen = document.getElementById('lesson-screen');
     const seriesGrid = document.getElementById('series-grid');
-    const seriesEpisodes = document.getElementById('series-episodes');
     const methodTree = document.getElementById('method-tree');
     const methodScenes = document.getElementById('method-scenes');
-    const lessonContent = document.getElementById('lesson-content');
     const homeHeader = document.getElementById('home-header');
     const screenBackButton = document.getElementById('screen-back-button');
     const modeButtons = [...document.querySelectorAll('.mode-button')];
@@ -19,30 +15,16 @@ document.addEventListener('DOMContentLoaded', () => {
     let progress = readProgress();
     let homeMode = 'stories';
     let currentScreen = 'home';
-    let currentSeriesId = null;
     let currentMethodId = null;
-    let currentScene = null;
-    let lessonSource = 'series';
-    let lessonState = null;
 
     function readProgress() {
         try {
             const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
             return {
-                completedScenes: saved && saved.completedScenes && typeof saved.completedScenes === 'object' ? saved.completedScenes : {},
-                masteredMethods: saved && saved.masteredMethods && typeof saved.masteredMethods === 'object' ? saved.masteredMethods : {},
-                completedLevels: saved && saved.completedLevels && typeof saved.completedLevels === 'object' ? saved.completedLevels : {}
+                masteredMethods: saved && saved.masteredMethods && typeof saved.masteredMethods === 'object' ? saved.masteredMethods : {}
             };
         } catch {
-            return { completedScenes: {}, masteredMethods: {}, completedLevels: {} };
-        }
-    }
-
-    function saveProgress() {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-        } catch {
-            // Keep learning usable for this session if storage is unavailable.
+            return { masteredMethods: {} };
         }
     }
 
@@ -96,14 +78,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return learningSeriesData.flatMap(series => series.scenes.map(scene => Object.assign({ series }, scene)));
     }
 
-    function findScene(sceneId) {
-        return allScenes().find(scene => scene.id === sceneId);
-    }
-
-    function completed(sceneId) {
-        return Boolean(progress.completedScenes[sceneId]);
-    }
-
     function setLanguage() {
         SiteI18n.setLanguage(SiteI18n.getLanguage());
         language = SiteI18n.contentLanguage();
@@ -114,9 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function setScreen(screen) {
         currentScreen = screen;
         home.hidden = screen !== 'home';
-        seriesScreen.hidden = screen !== 'series';
         methodScenesScreen.hidden = screen !== 'method-scenes';
-        lessonScreen.hidden = screen !== 'lesson';
         homeHeader.hidden = screen !== 'home';
         screenBackButton.hidden = screen === 'home';
         renderBackButton();
@@ -125,14 +97,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderBackButton() {
         let label = '';
-        if (currentScreen === 'series' || currentScreen === 'method-scenes') {
+        if (currentScreen === 'method-scenes') {
             label = language === 'en' ? '← Learning home' : '← 学习主页';
-        } else if (currentScreen === 'lesson' && currentScene) {
-            if (lessonSource === 'series') {
-                label = language === 'en' ? '← ' + text(currentScene.series.title) : '← ' + text(currentScene.series.title);
-            } else {
-                label = language === 'en' ? '← Method map' : '← 方法树';
-            }
         }
         screenBackButton.textContent = label;
     }
@@ -162,48 +128,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderSeries() {
         seriesGrid.innerHTML = '';
         learningSeriesData.forEach(series => {
-            const card = element('article', 'series-card ' + series.accent);
-            const title = element('h2', '', text(series.title));
-            const description = element('p', 'series-description', text(series.tagline));
-            const tags = element('div', 'series-methods');
             series.scenes.forEach(scene => {
-                tags.appendChild(element('span', 'method-chip', methodLabel(scene.methodId)));
+                const card = element('a', 'series-card ' + (series.accent || ''));
+                card.href = scene.tutorialUrl;
+                card.appendChild(element('h2', '', text(series.title)));
+                seriesGrid.appendChild(card);
             });
-            const progressLine = element('p', 'progress-count',
-                series.scenes.filter(scene => completed(scene.id)).length + '/' + series.scenes.length + (language === 'en' ? ' completed' : ' 关完成'));
-            const open = element('button', 'primary-button', language === 'en' ? 'Enter' : '进入');
-            open.type = 'button';
-            open.addEventListener('click', () => openSeries(series.id));
-            card.append(title, description, tags, progressLine, open);
-            seriesGrid.appendChild(card);
-        });
-    }
-
-    function openSeries(seriesId) {
-        currentSeriesId = seriesId;
-        setScreen('series');
-    }
-
-    function renderSeriesScreen() {
-        const series = learningSeriesData.find(item => item.id === currentSeriesId);
-        if (!series) return showHome('stories');
-        document.getElementById('series-screen-title').textContent = text(series.title);
-        seriesEpisodes.innerHTML = '';
-        [...series.scenes].sort((a, b) => (a.levelRank || 1) - (b.levelRank || 1)).forEach((scene, index) => {
-            const card = element('article', 'episode-card' + (completed(scene.id) ? ' is-complete' : ''));
-            const top = element('div', 'episode-card-top');
-            top.append(element('span', 'level-tag', text(scene.level)));
-            top.append(element('span', 'episode-number', (language === 'en' ? 'Episode ' : '第') + String(index + 1).padStart(2, '0')));
-            const title = element('h2', '', text(scene.title));
-            const hook = element('p', 'episode-hook', text(scene.hook));
-            const method = element('span', 'method-chip', methodLabel(scene.methodId));
-            const start = element('button', 'secondary-button', completed(scene.id)
-                ? (language === 'en' ? 'Play again' : '重新进入')
-                : (language === 'en' ? 'Start episode' : '开始关卡'));
-            start.type = 'button';
-            start.addEventListener('click', () => openLesson(Object.assign({ series }, scene), 'series'));
-            card.append(top, title, hook, method, start);
-            seriesEpisodes.appendChild(card);
         });
     }
 
@@ -248,57 +178,14 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         matches.forEach(scene => {
-            const card = element('article', 'linked-scene-card');
-            card.append(
-                element('span', 'series-kicker', text(scene.series.title)),
-                element('span', 'level-tag', text(scene.level)),
-                element('h2', '', text(scene.title)),
-                element('p', 'episode-hook', text(scene.hook)),
-                element('span', 'method-chip', methodLabel(scene.methodId))
-            );
-            const open = element('button', 'secondary-button', completed(scene.id)
-                ? (language === 'en' ? 'Review episode' : '复习关卡')
-                : (language === 'en' ? 'Start episode' : '开始关卡'));
-            open.type = 'button';
-            open.addEventListener('click', () => openLesson(scene, 'method-scenes'));
-            card.appendChild(open);
+            const card = element('a', 'linked-scene-card');
+            card.href = scene.tutorialUrl;
+            card.appendChild(element('h2', '', text(scene.title)));
             methodScenes.appendChild(card);
         });
     }
-
-    function openLesson(scene, source) {
-        currentScene = scene;
-        lessonSource = source;
-        lessonState = {};
-        setScreen('lesson');
-    }
-
-    function renderLesson() {
-        if (!currentScene) return;
-        renderBackButton();
-        lessonContent.innerHTML = '';
-
-        const scene = currentScene;
-        const article = element('article', 'lesson-article');
-        const top = element('div', 'lesson-topline');
-        top.append(element('span', 'level-tag', text(scene.level)));
-        top.append(element('span', 'method-chip', methodLabel(scene.methodId)));
-        article.append(top, element('h1', '', text(scene.title)), element('p', 'episode-hook', text(scene.hook)));
-
-        const link = element('a', 'primary-button', language === 'en'
-            ? 'Open the Simple Linear Regression tutorial'
-            : '打开简单线性回归教程');
-        link.href = scene.tutorialUrl;
-        article.appendChild(link);
-        lessonContent.appendChild(article);
-    }
     screenBackButton.addEventListener('click', () => {
-        if (currentScreen === 'series') return showHome('stories');
         if (currentScreen === 'method-scenes') return showHome('methods');
-        if (currentScreen === 'lesson') {
-            if (lessonSource === 'series') return openSeries(currentSeriesId);
-            return openMethodScenes(currentMethodId);
-        }
     });
 
     document.getElementById('learning-language-btn').addEventListener('click', () => {
@@ -309,9 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderCurrentScreen() {
         renderBackButton();
         if (currentScreen === 'home') renderHome();
-        else if (currentScreen === 'series') renderSeriesScreen();
         else if (currentScreen === 'method-scenes') renderMethodScenesScreen();
-        else if (currentScene) renderLesson();
     }
 
     function init() {

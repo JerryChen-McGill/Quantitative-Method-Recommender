@@ -21,14 +21,12 @@
 
         <main>
             <section id="learning-home" class="learning-home">
-                <p class="learning-tagline" data-i18n="learning.tagline">Learn data analysis methods through stories.</p>
                 <nav class="learning-mode-switch" aria-label="Learning mode">
                     <button type="button" class="mode-button is-active" data-mode="stories" aria-pressed="true" data-i18n="learning.stories">Stories</button>
                     <button type="button" class="mode-button" data-mode="methods" aria-pressed="false" data-i18n="learning.methods">Methods</button>
                 </nav>
 
-                <section id="story-view" class="learning-view" aria-labelledby="story-view-title">
-                    <h1 id="story-view-title" class="home-section-title" data-i18n="learning.chooseStory">Choose a story to enter</h1>
+                <section id="story-view" class="learning-view" aria-label="Storyline">
                     <div id="series-grid" class="series-grid"></div>
                 </section>
 
@@ -44,19 +42,11 @@
                 </section>
             </section>
 
-            <section id="series-screen" class="subscreen" hidden>
-                <h1 id="series-screen-title" class="home-section-title"></h1>
-                <div id="series-episodes" class="episode-list"></div>
-            </section>
-
             <section id="method-scenes-screen" class="subscreen" hidden>
                 <h1 id="method-scenes-title" class="home-section-title"></h1>
                 <div id="method-scenes" class="linked-scene-list"></div>
             </section>
 
-            <section id="lesson-screen" class="lesson-view" aria-live="polite" hidden>
-                <div id="lesson-content"></div>
-            </section>
         </main>
 
     </div>
