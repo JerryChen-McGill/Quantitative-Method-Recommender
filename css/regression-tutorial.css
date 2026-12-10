@@ -75,17 +75,57 @@ header h1 {
     line-height: 1.6;
 }
 
-.level-progress {
+.lesson-toolbar {
     position: sticky;
     top: 0;
     z-index: 1000;
+    display: flex;
+    align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding: 12px 24px;
+    gap: clamp(10px, 2vw, 24px);
+    padding: 10px clamp(14px, 3vw, 32px);
     border-bottom: 1px solid rgba(218, 223, 237, 0.9);
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(255, 255, 255, 0.97);
     box-shadow: 0 5px 18px rgba(38, 47, 79, 0.06);
     backdrop-filter: blur(12px);
+}
+
+.regression-top-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.lesson-toolbar .back-to-hub,
+.lesson-toolbar .regression-share-btn,
+.lesson-toolbar .regression-language-btn {
+    position: static;
+    top: auto;
+    right: auto;
+    left: auto;
+    z-index: auto;
+    min-height: 42px;
+    margin: 0;
+    transform: none;
+}
+
+.lesson-toolbar .back-to-hub { order: 1; }
+.lesson-toolbar .regression-share-btn { order: 2; }
+.lesson-toolbar .regression-language-btn { order: 3; }
+
+.level-progress {
+    position: static;
+    z-index: auto;
+    display: flex;
+    flex: 0 1 auto;
+    justify-content: center;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
 }
 
 .level-indicator {
@@ -316,11 +356,40 @@ button:disabled { box-shadow: none; }
     header { padding: 92px 20px 42px; }
     header::after { right: 12px; bottom: 12px; width: 110px; height: 70px; opacity: 0.36; }
 
+    .lesson-toolbar {
+        flex-direction: column;
+        gap: 8px;
+        padding: 9px 12px 10px;
+    }
+
+    .regression-top-actions {
+        width: min(100%, 480px);
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .lesson-toolbar .back-to-hub,
+    .lesson-toolbar .regression-share-btn,
+    .lesson-toolbar .regression-language-btn {
+        min-height: 40px;
+        padding: 7px 11px;
+        font-size: 0.86rem;
+        white-space: nowrap;
+    }
+
     .level-progress {
-        display: grid;
+        display: grid !important;
+        width: min(100%, 480px);
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 6px;
-        padding: 10px 12px;
+        margin: 0 auto;
+    }
+
+    .full-level-label { display: none; }
+    .mobile-level-label { display: inline; }
+
+    .level-icon {
+        font-size: 0.9em;
     }
 
     .level-indicator {
@@ -340,12 +409,7 @@ button:disabled { box-shadow: none; }
 }
 
 @media (max-width: 420px) {
-    .full-level-label { display: none; }
-    .mobile-level-label { display: inline; }
     .level-indicator { font-size: 0.73rem; }
-    .back-to-hub { top: 12px; left: 12px; padding: 8px 12px; }
-    .regression-share-btn { top: 12px; right: 82px; padding: 8px 11px; }
-    .regression-language-btn { top: 12px; right: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

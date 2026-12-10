@@ -806,26 +806,28 @@
     <link rel="stylesheet" href="css/regression-tutorial.css">
 </head>
 <body>
-    <!-- Back to Hub按钮 -->
-    <a href="index.html" class="back-to-hub">
-        <span>←</span> Back to Hub
-    </a>
-    <button type="button" id="regression-language-btn" class="regression-language-btn" data-language-toggle>EN</button>
-    <button id="regression-share-btn" class="regression-share-btn" type="button" aria-label="Share tutorial">
-        <span class="share-icon" aria-hidden="true">
-            <svg class="share-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5" />
-                <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
-            </svg>
-            <svg class="share-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m5 12 4 4L19 6" />
-            </svg>
-        </span>
-        <span class="share-label">Share</span>
-    </button>
-    <span id="regression-share-status" class="visually-hidden" role="status" aria-live="polite"></span>
+    <div class="lesson-toolbar">
+        <div class="regression-top-actions">
+            <a href="index.html" class="back-to-hub">
+                <span aria-hidden="true">←</span> Back to Hub
+            </a>
+            <button type="button" id="regression-language-btn" class="regression-language-btn" data-language-toggle>EN</button>
+            <button id="regression-share-btn" class="regression-share-btn" type="button" aria-label="Share tutorial">
+                <span class="share-icon" aria-hidden="true">
+                    <svg class="share-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5" />
+                        <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+                    </svg>
+                    <svg class="share-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m5 12 4 4L19 6" />
+                    </svg>
+                </span>
+                <span class="share-label">Share</span>
+            </button>
+            <span id="regression-share-status" class="visually-hidden" role="status" aria-live="polite"></span>
+        </div>
 
-    <div class="level-progress" id="levelProgress">
+        <div class="level-progress" id="levelProgress">
         <div class="level-indicator active" data-level="1">
             <span class="level-icon" aria-hidden="true">🎯</span>
             <span class="full-level-label">Level 1: Beginner</span>
@@ -845,6 +847,7 @@
             <span class="level-icon" aria-hidden="true">🔒</span>
             <span class="full-level-label">Level 4: Master</span>
             <span class="mobile-level-label" data-en-label="Master" data-zh-label="精通">Master</span>
+        </div>
         </div>
     </div>
 
