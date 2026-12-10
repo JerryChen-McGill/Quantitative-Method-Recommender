@@ -808,46 +808,52 @@
 <body>
     <div class="lesson-toolbar">
         <div class="regression-top-actions">
-            <a href="index.html" class="back-to-hub">
-                <span aria-hidden="true">←</span> Back to Hub
-            </a>
-            <button type="button" id="regression-language-btn" class="regression-language-btn" data-language-toggle>EN</button>
-            <button id="regression-share-btn" class="regression-share-btn" type="button" aria-label="Share tutorial">
-                <span class="share-icon" aria-hidden="true">
-                    <svg class="share-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5" />
-                        <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
-                    </svg>
-                    <svg class="share-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="m5 12 4 4L19 6" />
-                    </svg>
-                </span>
-                <span class="share-label">Share</span>
+            <button type="button" id="regression-back-btn" class="back-to-hub" aria-label="Go back">
+                <svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M13.5 8.5 10 12l3.5 3.5M10 12h6" />
+                </svg>
+                <span id="regression-back-label">Back</span>
             </button>
+            <div class="regression-utility-actions">
+                <button id="regression-share-btn" class="regression-share-btn" type="button" aria-label="Share tutorial">
+                    <span class="share-icon" aria-hidden="true">
+                        <svg class="share-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5" />
+                            <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+                        </svg>
+                        <svg class="share-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m5 12 4 4L19 6" />
+                        </svg>
+                    </span>
+                    <span class="share-label">Share</span>
+                </button>
+                <button type="button" id="regression-language-btn" class="regression-language-btn" data-language-toggle>EN</button>
+            </div>
             <span id="regression-share-status" class="visually-hidden" role="status" aria-live="polite"></span>
         </div>
 
         <div class="level-progress" id="levelProgress">
-        <div class="level-indicator active" data-level="1">
-            <span class="level-icon" aria-hidden="true">🎯</span>
-            <span class="full-level-label">Level 1: Beginner</span>
-            <span class="mobile-level-label" data-en-label="Beginner" data-zh-label="初级">Beginner</span>
-        </div>
-        <div class="level-indicator locked" data-level="2">
-            <span class="level-icon" aria-hidden="true">🔒</span>
-            <span class="full-level-label">Level 2: Intermediate</span>
-            <span class="mobile-level-label" data-en-label="Intermediate" data-zh-label="中级">Intermediate</span>
-        </div>
-        <div class="level-indicator locked" data-level="3">
-            <span class="level-icon" aria-hidden="true">🔒</span>
-            <span class="full-level-label">Level 3: Advanced</span>
-            <span class="mobile-level-label" data-en-label="Advanced" data-zh-label="进阶">Advanced</span>
-        </div>
-        <div class="level-indicator locked" data-level="4">
-            <span class="level-icon" aria-hidden="true">🔒</span>
-            <span class="full-level-label">Level 4: Master</span>
-            <span class="mobile-level-label" data-en-label="Master" data-zh-label="精通">Master</span>
-        </div>
+            <div class="level-indicator active" data-level="1">
+                <span class="level-icon" aria-hidden="true">🎯</span>
+                <span class="full-level-label">Level 1: Beginner</span>
+                <span class="mobile-level-label" data-en-label="Beginner" data-zh-label="初级">Beginner</span>
+            </div>
+            <div class="level-indicator locked" data-level="2">
+                <span class="level-icon" aria-hidden="true">🔒</span>
+                <span class="full-level-label">Level 2: Intermediate</span>
+                <span class="mobile-level-label" data-en-label="Intermediate" data-zh-label="中级">Intermediate</span>
+            </div>
+            <div class="level-indicator locked" data-level="3">
+                <span class="level-icon" aria-hidden="true">🔒</span>
+                <span class="full-level-label">Level 3: Advanced</span>
+                <span class="mobile-level-label" data-en-label="Advanced" data-zh-label="进阶">Advanced</span>
+            </div>
+            <div class="level-indicator locked" data-level="4">
+                <span class="level-icon" aria-hidden="true">🔒</span>
+                <span class="full-level-label">Level 4: Master</span>
+                <span class="mobile-level-label" data-en-label="Master" data-zh-label="精通">Master</span>
+            </div>
         </div>
     </div>
 
@@ -1324,6 +1330,15 @@
     <script src="js/i18n.js"></script>
     <script src="js/simpleLinearRegressionI18n.js"></script>
     <script>
+        const regressionBackButton = document.getElementById('regression-back-btn');
+        regressionBackButton.addEventListener('click', function () {
+            if (window.history.length > 1 && document.referrer) {
+                window.history.back();
+                return;
+            }
+            window.location.href = 'index.html';
+        });
+
         const regressionShareButton = document.getElementById('regression-share-btn');
         regressionShareButton.addEventListener('click', async function () {
             const shareData = {

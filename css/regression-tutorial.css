@@ -80,9 +80,10 @@ header h1 {
     top: 0;
     z-index: 1000;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: clamp(10px, 2vw, 24px);
+    gap: 8px;
     padding: 10px clamp(14px, 3vw, 32px);
     border-bottom: 1px solid rgba(218, 223, 237, 0.9);
     background: rgba(255, 255, 255, 0.97);
@@ -91,6 +92,14 @@ header h1 {
 }
 
 .regression-top-actions {
+    display: flex;
+    width: min(100%, 1240px);
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.regression-utility-actions {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
@@ -110,14 +119,29 @@ header h1 {
     transform: none;
 }
 
-.lesson-toolbar .back-to-hub { order: 1; }
-.lesson-toolbar .regression-share-btn { order: 2; }
-.lesson-toolbar .regression-language-btn { order: 3; }
+.lesson-toolbar .back-to-hub {
+    order: 0;
+    gap: 8px;
+    padding: 8px 12px;
+    font-size: 0.88rem;
+}
+
+.back-icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+}
+
+.lesson-toolbar .regression-utility-actions .regression-share-btn,
+.lesson-toolbar .regression-utility-actions .regression-language-btn {
+    order: 0;
+}
 
 .level-progress {
     position: static;
     z-index: auto;
     display: flex;
+    align-self: center;
     flex: 0 1 auto;
     justify-content: center;
     gap: 10px;
@@ -368,6 +392,8 @@ button:disabled { box-shadow: none; }
         gap: 8px;
     }
 
+    .regression-utility-actions { gap: 6px; }
+
     .lesson-toolbar .back-to-hub,
     .lesson-toolbar .regression-share-btn,
     .lesson-toolbar .regression-language-btn {
@@ -376,6 +402,8 @@ button:disabled { box-shadow: none; }
         font-size: 0.86rem;
         white-space: nowrap;
     }
+
+    .lesson-toolbar .back-to-hub { padding-inline: 10px; }
 
     .level-progress {
         display: grid !important;

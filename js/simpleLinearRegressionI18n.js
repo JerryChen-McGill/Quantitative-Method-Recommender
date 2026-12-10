@@ -2,6 +2,8 @@
     const translations = {
         'Simple Linear Regression Tutorial - Progressive Learning': '简单线性回归教程 - 渐进式学习',
         'Back to Hub': '返回方法主页',
+        'Back': '返回',
+        'Go back': '返回上一页',
         'Share': '分享',
         'Link copied!': '链接已复制！',
         'Simple Linear Regression Tutorial': '简单线性回归教程',
@@ -232,6 +234,8 @@
         });
         const shareButton = document.getElementById('regression-share-btn');
         if (shareButton) shareButton.setAttribute('aria-label', window.regressionLanguage === 'zh' ? '分享教程' : 'Share tutorial');
+        const backButton = document.getElementById('regression-back-btn');
+        if (backButton) backButton.setAttribute('aria-label', window.regressionLanguage === 'zh' ? '返回上一页' : 'Go back');
         if (window.updateRegressionChartLanguage) window.updateRegressionChartLanguage();
         document.querySelectorAll('.level-indicator').forEach((indicator, index) => {
             indicator.setAttribute('aria-label', window.regressionLanguage === 'zh' ? `第 ${index + 1} 级` : `Level ${index + 1}`);
