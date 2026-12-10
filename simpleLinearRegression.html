@@ -452,13 +452,14 @@
             cursor: pointer;
             font-size: 0.95em;
             font-weight: bold;
-            transition: all 0.3s ease;
+            transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 100ms ease;
             box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
             z-index: 1001;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             gap: 8px;
+            min-height: 44px;
         }
 
         .regression-language-btn {
@@ -490,7 +491,12 @@
             top: 20px;
             right: 142px;
             z-index: 1001;
-            min-height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 44px;
+            min-height: 44px;
             padding: 8px 14px;
             background: rgba(255, 255, 255, 0.95);
             color: #667eea;
@@ -501,7 +507,7 @@
             font-size: 0.9em;
             font-weight: bold;
             box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-            transition: all 0.3s ease;
+            transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 100ms ease;
         }
 
         .regression-share-btn:hover {
@@ -511,9 +517,49 @@
             box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
         }
 
+        .back-to-hub:focus-visible,
+        .regression-language-btn:focus-visible,
         .regression-share-btn:focus-visible {
             outline: 3px solid #312e81;
             outline-offset: 3px;
+        }
+
+        .back-to-hub:active,
+        .regression-share-btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .regression-share-btn .share-icon {
+            display: inline-flex;
+            width: 18px;
+            height: 18px;
+            flex: 0 0 18px;
+        }
+
+        .regression-share-btn .share-icon svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .regression-share-btn .share-check-icon,
+        .regression-share-btn[data-state="copied"] .share-action-icon {
+            display: none;
+        }
+
+        .regression-share-btn[data-state="copied"] .share-check-icon {
+            display: block;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
         }
 
         .back-to-hub:hover {
@@ -521,6 +567,22 @@
             color: white;
             transform: translateY(-2px);
             box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .back-to-hub,
+            .regression-language-btn,
+            .regression-share-btn {
+                transition: none;
+            }
+
+            .back-to-hub:hover,
+            .regression-language-btn:hover,
+            .regression-share-btn:hover,
+            .back-to-hub:active,
+            .regression-share-btn:active {
+                transform: none;
+            }
         }
 
         /* 底部的Hub链接按钮 */
@@ -675,7 +737,6 @@
             .regression-share-btn {
                 top: 10px;
                 right: 118px;
-                min-height: 42px;
                 padding: 8px 10px;
                 font-size: 0.82rem;
             }
@@ -721,6 +782,26 @@
                 height: 280px;
             }
         }
+
+        @media (max-width: 360px) {
+            .regression-share-btn {
+                width: 44px;
+                padding: 0;
+                gap: 0;
+            }
+
+            .regression-share-btn .share-label {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                padding: 0;
+                margin: -1px;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+                white-space: nowrap;
+                border: 0;
+            }
+        }
     </style>
 </head>
 <body>
@@ -730,8 +811,18 @@
     </a>
     <button type="button" id="regression-language-btn" class="regression-language-btn" data-language-toggle>EN</button>
     <button id="regression-share-btn" class="regression-share-btn" type="button" aria-label="Share tutorial">
-        <span aria-hidden="true">↗</span> Share
+        <span class="share-icon" aria-hidden="true">
+            <svg class="share-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5" />
+                <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+            </svg>
+            <svg class="share-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m5 12 4 4L19 6" />
+            </svg>
+        </span>
+        <span class="share-label">Share</span>
     </button>
+    <span id="regression-share-status" class="visually-hidden" role="status" aria-live="polite"></span>
 
     <div class="level-progress" id="levelProgress">
         <div class="level-indicator active" data-level="1">
@@ -1244,9 +1335,14 @@
                 }
 
                 await navigator.clipboard.writeText(shareData.url);
-                regressionShareButton.innerHTML = '<span aria-hidden="true">✓</span> ' + window.regressionText('Link copied!', '链接已复制！');
+                regressionShareButton.dataset.state = 'copied';
+                regressionShareButton.querySelector('.share-label').textContent = window.regressionText('Link copied!', '链接已复制！');
+                regressionShareButton.setAttribute('aria-label', window.regressionText('Link copied!', '链接已复制！'));
+                document.getElementById('regression-share-status').textContent = window.regressionText('Link copied!', '链接已复制！');
                 window.setTimeout(function () {
-                    regressionShareButton.innerHTML = '<span aria-hidden="true">↗</span> ' + window.regressionText('Share', '分享');
+                    regressionShareButton.dataset.state = '';
+                    regressionShareButton.querySelector('.share-label').textContent = window.regressionText('Share', '分享');
+                    regressionShareButton.setAttribute('aria-label', window.regressionText('Share tutorial', '分享教程'));
                 }, 1800);
             } catch (error) {
                 if (error.name === 'AbortError') return;
