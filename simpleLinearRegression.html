@@ -466,6 +466,20 @@
             top: 20px;
             right: 20px;
             z-index: 1001;
+            appearance: none;
+            padding: 8px 32px 8px 13px;
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            border-radius: 999px;
+            background-color: rgba(255, 255, 255, 0.95);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236678a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 14px;
+            color: #4f5f91;
+            font: inherit;
+            font-size: 0.88rem;
+            box-shadow: 0 3px 12px rgba(36, 44, 90, 0.14);
+            cursor: pointer;
         }
 
         .regression-share-btn {
@@ -711,14 +725,11 @@
     <a href="index.html" class="back-to-hub">
         <span>←</span> Back to Hub
     </a>
-    <div id="regression-language-btn" class="regression-language-btn language-tabs" role="group" aria-label="Language">
-        <input type="radio" id="regression-lang-en" name="site-language" value="en" data-language-picker>
-        <label for="regression-lang-en">EN</label>
-        <input type="radio" id="regression-lang-zh" name="site-language" value="zh" data-language-picker>
-        <label for="regression-lang-zh">中文</label>
-        <input type="radio" id="regression-lang-fr" name="site-language" value="fr" data-language-picker>
-        <label for="regression-lang-fr">FR</label>
-    </div>
+    <select id="regression-language-btn" class="regression-language-btn" data-language-picker aria-label="Language">
+        <option value="en">English</option>
+        <option value="zh">中文</option>
+        <option value="fr">Français</option>
+    </select>
     <button id="regression-share-btn" class="regression-share-btn" type="button" aria-label="Share tutorial">
         <span aria-hidden="true">↗</span> Share
     </button>
