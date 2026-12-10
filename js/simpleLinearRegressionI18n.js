@@ -208,6 +208,7 @@
     }
 
     window.refreshRegressionLanguage = function () {
+        SiteI18n.setLanguage(SiteI18n.getLanguage());
         window.regressionLanguage = SiteI18n.contentLanguage();
         document.documentElement.lang = SiteI18n.getLanguage();
         document.title = window.regressionLanguage === 'zh'
@@ -255,9 +256,8 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         window.refreshRegressionLanguage();
-        document.getElementById('regression-language-btn').addEventListener('change', function (event) {
-            if (!event.target.matches('[data-language-picker]')) return;
-            SiteI18n.setLanguage(event.target.value);
+        document.getElementById('regression-language-btn').addEventListener('click', function () {
+            SiteI18n.toggleLanguage();
             window.refreshRegressionLanguage();
         });
     });

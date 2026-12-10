@@ -62,32 +62,29 @@ h1 span {
     flex: 1;
 }
 
-.language-picker {
-    width: auto;
-    min-width: 120px;
-    padding: 7px 32px 7px 13px;
+.lang-btn {
+    min-width: 50px;
+    padding: 6px 12px;
     border: 1px solid #e5e7eb;
     border-radius: 999px;
-    appearance: none;
-    background-color: #fff;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236678a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 10px center;
-    background-size: 14px;
+    background: #fff;
     color: #526078;
     font: inherit;
     font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
     flex-shrink: 0;
     box-shadow: 0 2px 8px rgba(30, 41, 59, 0.08);
+    transition: background-color 0.18s ease, transform 0.18s ease;
 }
 
-.language-picker:hover {
+.lang-btn:hover {
     border-color: #cbd5e1;
     background-color: #f8fafc;
+    transform: translateY(-1px);
 }
 
-.language-picker:focus-visible {
+.lang-btn:focus-visible {
     outline: 2px solid #2563eb;
     outline-offset: 2px;
 }
@@ -434,7 +431,7 @@ select option:hover {
         align-self: flex-start;
     }
     
-    .language-picker {
+    .lang-btn {
         align-self: flex-end;
     }
 }

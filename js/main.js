@@ -19,9 +19,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('restart-btn').textContent = SiteI18n.t('hub.reset');
     }
 
-    document.getElementById('lang-toggle-btn').addEventListener('change', event => {
-        if (!event.target.matches('[data-language-picker]')) return;
-        SiteI18n.setLanguage(event.target.value);
+    document.getElementById('lang-toggle-btn').addEventListener('click', () => {
+        SiteI18n.toggleLanguage();
         initLanguage();
         initDecisionTree();
         generateMethodsList();

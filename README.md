@@ -40,7 +40,7 @@ This simple web application guides you through a decision tree to recommend the 
 - English and Chinese use the same pages, layout, and URLs; the language picker changes the displayed text without navigating to a duplicate page.
 - The selected language is shared across pages through `localStorage`.
 - Shared interface labels live in `js/i18n.js`; page and lesson content stays in its content data and is rendered by the existing page scripts.
-- French is available as a language option and currently falls back to English until French translations are added.
+- The current language picker offers English and Chinese. French can be added later without duplicating pages or URLs.
 - To add a language, add its code to `js/i18n.js`, add interface labels to that locale's dictionary, and add the locale to page content objects such as those in `js/decisionTreeMultiLang.js` and `js/learningData.js`.
 
 ## Customization
