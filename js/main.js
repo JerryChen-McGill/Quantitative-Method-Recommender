@@ -343,6 +343,17 @@ document.addEventListener('DOMContentLoaded', () => {
         returnToInitialState();
     });
 
+    // Clicking a non-interactive area of the hub also restarts the decision tree.
+    document.addEventListener('click', (event) => {
+        const interactiveTarget = event.target.closest(
+            'button, a[href], input, select, textarea, summary, [role="button"], [role="link"], [contenteditable="true"], .method-item, #contact-link, .contact-modal'
+        );
+
+        if (!interactiveTarget) {
+            returnToInitialState();
+        }
+    });
+
     // 初始化决策树
     function initDecisionTree() {
         // 清空容器
