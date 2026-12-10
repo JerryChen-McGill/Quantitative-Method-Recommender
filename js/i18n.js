@@ -49,7 +49,7 @@
         localStorage.setItem(STORAGE_KEY, next);
         document.documentElement.lang = next;
         document.querySelectorAll('[data-language-picker]').forEach(picker => {
-            picker.value = next;
+            picker.checked = picker.value === next;
         });
         return next;
     }

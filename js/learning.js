@@ -645,6 +645,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('learning-language-btn').addEventListener('change', event => {
+        if (!event.target.matches('[data-language-picker]')) return;
         SiteI18n.setLanguage(event.target.value);
         setLanguage();
     });

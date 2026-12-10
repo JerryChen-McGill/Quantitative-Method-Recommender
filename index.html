@@ -26,12 +26,14 @@
                 <span aria-hidden="true">→</span>
             </a>
             <button id="restart-btn">Reset</button>
-            <label class="language-picker-label" for="lang-toggle-btn" data-i18n="ui.language">Language</label>
-            <select class="lang-btn" id="lang-toggle-btn" data-language-picker aria-label="Language">
-                <option value="en">English</option>
-                <option value="zh">中文</option>
-                <option value="fr">Français</option>
-            </select>
+            <div class="language-tabs" id="lang-toggle-btn" role="group" aria-label="Language">
+                <input type="radio" id="hub-lang-en" name="site-language" value="en" data-language-picker>
+                <label for="hub-lang-en">EN</label>
+                <input type="radio" id="hub-lang-zh" name="site-language" value="zh" data-language-picker>
+                <label for="hub-lang-zh">中文</label>
+                <input type="radio" id="hub-lang-fr" name="site-language" value="fr" data-language-picker>
+                <label for="hub-lang-fr">FR</label>
+            </div>
         </div>
         
         <div id="decision-tree">

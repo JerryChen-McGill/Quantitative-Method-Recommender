@@ -17,12 +17,10 @@ document.addEventListener('DOMContentLoaded', () => {
         SiteI18n.applyHtmlTranslations();
         document.querySelector('h1 span').textContent = SiteI18n.t('hub.title');
         document.getElementById('restart-btn').textContent = SiteI18n.t('hub.reset');
-        // 设置语言切换按钮文本
-        const langBtn = document.getElementById('lang-toggle-btn');
-        if (langBtn) langBtn.value = SiteI18n.getLanguage();
     }
 
     document.getElementById('lang-toggle-btn').addEventListener('change', event => {
+        if (!event.target.matches('[data-language-picker]')) return;
         SiteI18n.setLanguage(event.target.value);
         initLanguage();
         initDecisionTree();

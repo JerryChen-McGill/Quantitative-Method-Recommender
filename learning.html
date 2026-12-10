@@ -16,12 +16,14 @@
                 <span class="learning-header-title" data-i18n="learning.header">Learning Studio</span>
             </div>
             <button id="screen-back-button" class="text-button" type="button" hidden></button>
-            <label class="language-picker-label" for="learning-language-btn" data-i18n="ui.language">Language</label>
-            <select id="learning-language-btn" class="lang-btn" data-language-picker aria-label="Language">
-                <option value="en">English</option>
-                <option value="zh">中文</option>
-                <option value="fr">Français</option>
-            </select>
+            <div id="learning-language-btn" class="language-tabs" role="group" aria-label="Language">
+                <input type="radio" id="learning-lang-en" name="site-language" value="en" data-language-picker>
+                <label for="learning-lang-en">EN</label>
+                <input type="radio" id="learning-lang-zh" name="site-language" value="zh" data-language-picker>
+                <label for="learning-lang-zh">中文</label>
+                <input type="radio" id="learning-lang-fr" name="site-language" value="fr" data-language-picker>
+                <label for="learning-lang-fr">FR</label>
+            </div>
         </header>
 
         <main>

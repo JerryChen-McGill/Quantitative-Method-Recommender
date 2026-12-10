@@ -462,10 +462,6 @@
             top: 20px;
             right: 20px;
             z-index: 1001;
-            padding: 10px 20px;
-            background: rgba(255, 255, 255, 0.95);
-            color: #667eea;
-            border: 2px solid #667eea;
         }
 
         .regression-share-btn {
@@ -642,9 +638,6 @@
             .regression-language-btn {
                 top: 10px;
                 right: 10px;
-                min-height: 42px;
-                padding: 8px 10px;
-                font-size: 0.82rem;
             }
 
             .regression-share-btn {
@@ -699,11 +692,14 @@
     <a href="index.html" class="back-to-hub">
         <span>←</span> Back to Hub
     </a>
-    <select id="regression-language-btn" class="regression-language-btn" data-language-picker aria-label="Language">
-        <option value="en">English</option>
-        <option value="zh">中文</option>
-        <option value="fr">Français</option>
-    </select>
+    <div id="regression-language-btn" class="regression-language-btn language-tabs" role="group" aria-label="Language">
+        <input type="radio" id="regression-lang-en" name="site-language" value="en" data-language-picker>
+        <label for="regression-lang-en">EN</label>
+        <input type="radio" id="regression-lang-zh" name="site-language" value="zh" data-language-picker>
+        <label for="regression-lang-zh">中文</label>
+        <input type="radio" id="regression-lang-fr" name="site-language" value="fr" data-language-picker>
+        <label for="regression-lang-fr">FR</label>
+    </div>
     <button id="regression-share-btn" class="regression-share-btn" type="button" aria-label="Share tutorial">
         <span aria-hidden="true">↗</span> Share
     </button>

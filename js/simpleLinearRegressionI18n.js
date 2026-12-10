@@ -225,8 +225,6 @@
             if (englishText !== current) node.nodeValue = node.nodeValue.replace(current, englishText);
             translateTextNode(node);
         }
-        const picker = document.getElementById('regression-language-btn');
-        if (picker) picker.value = SiteI18n.getLanguage();
         const shareButton = document.getElementById('regression-share-btn');
         if (shareButton) shareButton.setAttribute('aria-label', window.regressionLanguage === 'zh' ? '分享教程' : 'Share tutorial');
         if (window.updateRegressionChartLanguage) window.updateRegressionChartLanguage();
@@ -254,6 +252,7 @@
     document.addEventListener('DOMContentLoaded', function () {
         window.refreshRegressionLanguage();
         document.getElementById('regression-language-btn').addEventListener('change', function (event) {
+            if (!event.target.matches('[data-language-picker]')) return;
             SiteI18n.setLanguage(event.target.value);
             window.refreshRegressionLanguage();
         });
