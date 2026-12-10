@@ -468,6 +468,37 @@
             border: 2px solid #667eea;
         }
 
+        .regression-share-btn {
+            position: fixed;
+            top: 20px;
+            right: 142px;
+            z-index: 1001;
+            min-height: 42px;
+            padding: 8px 14px;
+            background: rgba(255, 255, 255, 0.95);
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            font: inherit;
+            font-size: 0.9em;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .regression-share-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .regression-share-btn:focus-visible {
+            outline: 3px solid #312e81;
+            outline-offset: 3px;
+        }
+
         .back-to-hub:hover {
             background: #667eea;
             color: white;
@@ -616,6 +647,14 @@
                 font-size: 0.82rem;
             }
 
+            .regression-share-btn {
+                top: 10px;
+                right: 118px;
+                min-height: 42px;
+                padding: 8px 10px;
+                font-size: 0.82rem;
+            }
+
             .level-progress {
                 padding: 64px 10px 10px;
                 gap: 7px;
@@ -665,6 +704,9 @@
         <option value="zh">中文</option>
         <option value="fr">Français</option>
     </select>
+    <button id="regression-share-btn" class="regression-share-btn" type="button" aria-label="Share tutorial">
+        <span aria-hidden="true">↗</span> Share
+    </button>
 
     <div class="level-progress" id="levelProgress">
         <div class="level-indicator active" data-level="1">
@@ -1154,6 +1196,31 @@
     <script src="js/i18n.js"></script>
     <script src="js/simpleLinearRegressionI18n.js"></script>
     <script>
+        const regressionShareButton = document.getElementById('regression-share-btn');
+        regressionShareButton.addEventListener('click', async function () {
+            const shareData = {
+                title: document.title,
+                text: window.regressionText('Simple Linear Regression Tutorial', '简单线性回归教程'),
+                url: window.location.href
+            };
+
+            try {
+                if (navigator.share) {
+                    await navigator.share(shareData);
+                    return;
+                }
+
+                await navigator.clipboard.writeText(shareData.url);
+                regressionShareButton.innerHTML = '<span aria-hidden="true">✓</span> ' + window.regressionText('Link copied!', '链接已复制！');
+                window.setTimeout(function () {
+                    regressionShareButton.innerHTML = '<span aria-hidden="true">↗</span> ' + window.regressionText('Share', '分享');
+                }, 1800);
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+                window.alert(window.regressionText('Unable to share this tutorial. Please copy the page URL.', '暂时无法分享此教程，请手动复制页面链接。'));
+            }
+        });
+
         let basicData = [];
         let basicChart, slopeChart, residualChart, masterChart;
         let currentLevel = 1;
