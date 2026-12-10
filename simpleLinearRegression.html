@@ -513,6 +513,146 @@
                 padding: 20px;
             }
         }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .level-progress {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+                padding: 76px 16px 12px;
+            }
+
+            .level-indicator {
+                min-width: 0;
+                justify-content: center;
+                text-align: center;
+                transform: none;
+            }
+
+            .container {
+                padding: 16px;
+            }
+
+            .section {
+                padding: 28px;
+            }
+
+            .canvas-container {
+                height: 340px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .level-progress {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                padding: 76px 12px 10px;
+            }
+
+            .level-indicator {
+                min-width: 0;
+                justify-content: center;
+                padding: 9px 6px;
+                font-size: 0.82rem;
+                text-align: center;
+                transform: none;
+            }
+
+            header {
+                padding: 32px 18px 24px;
+            }
+
+            .container {
+                padding: 12px;
+            }
+
+            .section {
+                margin: 18px 0;
+                padding: 20px 18px;
+                border-radius: 16px;
+            }
+
+            .interactive-box,
+            .quiz-box {
+                padding: 20px 16px;
+            }
+
+            .canvas-container {
+                height: 320px;
+                padding: 12px;
+            }
+
+            .formula {
+                font-size: 1rem;
+                overflow-wrap: anywhere;
+            }
+
+            button {
+                min-height: 44px;
+                max-width: 100%;
+                padding: 12px 18px;
+                white-space: normal;
+            }
+
+            input[type="range"] {
+                height: 28px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .back-to-hub {
+                top: 10px;
+                left: 10px;
+                padding: 9px 12px;
+                font-size: 0.82rem;
+            }
+
+            .regression-language-btn {
+                top: 10px;
+                right: 10px;
+                min-height: 42px;
+                padding: 8px 10px;
+                font-size: 0.82rem;
+            }
+
+            .level-progress {
+                padding: 64px 10px 10px;
+                gap: 7px;
+            }
+
+            .level-indicator {
+                gap: 4px;
+                padding: 8px 4px;
+                font-size: 0.72rem;
+            }
+
+            h1 {
+                font-size: clamp(1.65rem, 8vw, 2rem);
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+                padding-left: 10px;
+            }
+
+            h3 {
+                font-size: 1.2rem;
+            }
+
+            .section ul {
+                margin-left: 12px !important;
+                padding-left: 16px;
+            }
+
+            .canvas-container {
+                height: 280px;
+            }
+        }
     </style>
 </head>
 <body>
