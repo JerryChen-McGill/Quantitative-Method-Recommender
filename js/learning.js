@@ -128,12 +128,17 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderSeries() {
         seriesGrid.innerHTML = '';
         learningSeriesData.forEach(series => {
+            const card = element('details', 'series-card');
+            const summary = element('summary', 'series-card-summary');
+            summary.appendChild(element('h2', '', text(series.title)));
+            const courses = element('div', 'series-courses');
             series.scenes.forEach(scene => {
-                const card = element('a', 'series-card ' + (series.accent || ''));
-                card.href = scene.tutorialUrl;
-                card.appendChild(element('h2', '', text(series.title)));
-                seriesGrid.appendChild(card);
+                const course = element('a', 'series-course-link', text(scene.title));
+                course.href = scene.tutorialUrl;
+                courses.appendChild(course);
             });
+            card.append(summary, courses);
+            seriesGrid.appendChild(card);
         });
     }
 
