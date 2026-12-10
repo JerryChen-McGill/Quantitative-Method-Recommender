@@ -457,6 +457,17 @@
             gap: 8px;
         }
 
+        .regression-language-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
         .back-to-hub:hover {
             background: #667eea;
             color: white;
@@ -509,6 +520,11 @@
     <a href="index.html" class="back-to-hub">
         <span>←</span> Back to Hub
     </a>
+    <select id="regression-language-btn" class="regression-language-btn" data-language-picker aria-label="Language">
+        <option value="en">English</option>
+        <option value="zh">中文</option>
+        <option value="fr">Français</option>
+    </select>
 
     <div class="level-progress" id="levelProgress">
         <div class="level-indicator active" data-level="1">
@@ -995,6 +1011,8 @@
     <!-- 彩带动画画布 -->
     <canvas id="confettiCanvas"></canvas>
 
+    <script src="js/i18n.js"></script>
+    <script src="js/simpleLinearRegressionI18n.js"></script>
     <script>
         let basicData = [];
         let basicChart, slopeChart, residualChart, masterChart;
@@ -1008,11 +1026,41 @@
             {x: 10, y: 92}
         ];
 
+        window.updateRegressionChartLanguage = function () {
+            const labelTranslations = {
+                'Data Points': ['Data Points', '数据点'],
+                'Best Fit Line': ['Best Fit Line', '拟合直线'],
+                'Your Line': ['Your Line', '你的直线'],
+                'Regression Line': ['Regression Line', '回归线'],
+                'Study Hours vs Test Score': ['Study Hours vs Test Score', '学习时长与考试成绩'],
+                'Calculated Regression Line': ['Calculated Regression Line', '计算得到的回归线']
+            };
+            [basicChart, slopeChart, residualChart, masterChart].forEach(chart => {
+                if (!chart) return;
+                chart.data.datasets.forEach(dataset => {
+                    const choice = Object.values(labelTranslations).find(labels => labels.includes(dataset.label));
+                    if (choice) dataset.label = window.regressionText(choice[0], choice[1]);
+                });
+                chart.options.scales.x.title.text = window.regressionText('X', 'X');
+                chart.options.scales.y.title.text = window.regressionText('Y', 'Y');
+                if (chart === basicChart) {
+                    chart.options.scales.x.title.text = window.regressionText('X Value', 'X 值');
+                    chart.options.scales.y.title.text = window.regressionText('Y Value', 'Y 值');
+                }
+                if (chart === masterChart) {
+                    chart.options.scales.x.title.text = window.regressionText('Study Hours', '学习时长');
+                    chart.options.scales.y.title.text = window.regressionText('Test Score (%)', '考试成绩（%）');
+                }
+                chart.update('none');
+            });
+        };
+
         window.onload = function() {
             initBasicChart();
             initSlopeChart();
             initResidualChart();
             initMasterChart();
+            window.updateRegressionChartLanguage();
             randomizeAllQuestions(); // 随机化所有题目的选项顺序
             loadProgress();
         };

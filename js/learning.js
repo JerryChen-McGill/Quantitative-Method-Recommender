@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const screenBackButton = document.getElementById('screen-back-button');
     const modeButtons = [...document.querySelectorAll('.mode-button')];
 
-    let language = localStorage.getItem('language') === 'zh' ? 'zh' : 'en';
+    let language = SiteI18n.contentLanguage();
     let progress = readProgress();
     let homeMode = 'stories';
     let currentScreen = 'home';
@@ -47,8 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function text(value) {
-        if (value && typeof value === 'object') return value[language] || value.en || '';
-        return value == null ? '' : String(value);
+        return SiteI18n.text(value);
     }
 
     function element(tag, className, content) {
@@ -106,14 +105,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function setLanguage() {
-        language = localStorage.getItem('language') === 'zh' ? 'zh' : 'en';
-        document.documentElement.lang = language;
-        document.querySelectorAll('[data-en][data-zh]').forEach(node => {
-            node.textContent = node.dataset[language];
-        });
-        const languageButton = document.getElementById('learning-language-btn');
-        languageButton.textContent = language === 'en' ? '中文' : 'EN';
-        languageButton.setAttribute('aria-label', language === 'en' ? '切换到中文' : 'Switch to English');
+        SiteI18n.setLanguage(SiteI18n.getLanguage());
+        language = SiteI18n.contentLanguage();
+        SiteI18n.applyHtmlTranslations();
         renderCurrentScreen();
     }
 
@@ -650,8 +644,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    document.getElementById('learning-language-btn').addEventListener('click', () => {
-        localStorage.setItem('language', language === 'en' ? 'zh' : 'en');
+    document.getElementById('learning-language-btn').addEventListener('change', event => {
+        SiteI18n.setLanguage(event.target.value);
         setLanguage();
     });
 

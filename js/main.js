@@ -6,53 +6,28 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentPath = [];
     let pathCache = new Map(); // 新增：缓存策略
     
-    // 语言管理
-    let currentLanguage = localStorage.getItem('language') || 'en';
-    
     // 翻译函数：获取对应语言的文本
     function t(textObject) {
-        if (!textObject) return '';
-        if (typeof textObject === 'string') return textObject;
-        return textObject[currentLanguage] || textObject.en || '';
+        return SiteI18n.text(textObject);
     }
-    
-    // 语言切换函数 - 切换语言而不是设置特定语言
-    window.toggleLanguage = function() {
-        // 切换语言
-        currentLanguage = currentLanguage === 'en' ? 'zh' : 'en';
-        localStorage.setItem('language', currentLanguage);
-        
-        // 更新UI文本
-        document.querySelector('h1 span').textContent = t(uiTranslations.title);
-        document.getElementById('restart-btn').textContent = t(uiTranslations.reset);
-        updateLearningEntryLabel();
-        
-        // 更新语言切换按钮文本
-        const langBtn = document.getElementById('lang-toggle-btn');
-        langBtn.textContent = currentLanguage === 'en' ? 'EN' : '中文';
-        
-        // 重新初始化整个应用
-        initDecisionTree();
-        generateMethodsList();
-    };
     
     // 页面加载时初始化语言
     function initLanguage() {
-        document.querySelector('h1 span').textContent = t(uiTranslations.title);
-        document.getElementById('restart-btn').textContent = t(uiTranslations.reset);
-        updateLearningEntryLabel();
-        
+        SiteI18n.setLanguage(SiteI18n.getLanguage());
+        SiteI18n.applyHtmlTranslations();
+        document.querySelector('h1 span').textContent = SiteI18n.t('hub.title');
+        document.getElementById('restart-btn').textContent = SiteI18n.t('hub.reset');
         // 设置语言切换按钮文本
         const langBtn = document.getElementById('lang-toggle-btn');
-        if (langBtn) {
-            langBtn.textContent = currentLanguage === 'en' ? 'EN' : '中文';
-        }
+        if (langBtn) langBtn.value = SiteI18n.getLanguage();
     }
 
-    function updateLearningEntryLabel() {
-        const label = document.querySelector('.learning-entry [data-en][data-zh]');
-        if (label) label.textContent = label.dataset[currentLanguage];
-    }
+    document.getElementById('lang-toggle-btn').addEventListener('change', event => {
+        SiteI18n.setLanguage(event.target.value);
+        initLanguage();
+        initDecisionTree();
+        generateMethodsList();
+    });
 
     // 新增：深度优先搜索算法 - 查找方法对应的路径
     function findPathToMethod(targetMethod, node = decisionTreeMultiLang.root, currentPath = []) {
@@ -120,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 label.textContent = t(node.question);
 
                 const select = document.createElement('select');
-                select.innerHTML = `<option value="" selected disabled>${t(uiTranslations.selectPlaceholder)}</option>`;
+        select.innerHTML = `<option value="" selected disabled>${SiteI18n.t('ui.selectPlaceholder')}</option>`;
 
                 const options = node.options;
                 
@@ -203,7 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 创建下拉列表
         const select = document.createElement('select');
-        select.innerHTML = `<option value="" selected disabled>${t(uiTranslations.selectPlaceholder)}</option>`;
+        select.innerHTML = `<option value="" selected disabled>${SiteI18n.t('ui.selectPlaceholder')}</option>`;
 
         const options = node.options;
 
@@ -522,9 +497,7 @@ function initFooterLinks() {
 
 // 显示复制成功提示
 function showCopySuccess() {
-    // 获取当前语言设置
-    const currentLanguage = localStorage.getItem('language') || 'en';
-    const successText = currentLanguage === 'zh' ? uiTranslations.copySuccess.zh : uiTranslations.copySuccess.en;
+    const successText = SiteI18n.t('ui.copySuccess');
     
     // 创建提示元素
     const successMsg = document.createElement('div');

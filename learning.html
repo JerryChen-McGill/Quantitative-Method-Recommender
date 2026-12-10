@@ -12,32 +12,37 @@
     <div class="learning-shell">
         <header class="learning-header">
             <div id="home-header" class="learning-header-actions">
-                <a class="back-to-hub" href="index.html" data-en="← Method Hub" data-zh="← 定量研究方法库">← Method Hub</a>
-                <span class="learning-header-title" data-en="Learning Studio" data-zh="情境学习空间">Learning Studio</span>
+                <a class="back-to-hub" href="index.html" data-i18n="learning.back">← Method Hub</a>
+                <span class="learning-header-title" data-i18n="learning.header">Learning Studio</span>
             </div>
             <button id="screen-back-button" class="text-button" type="button" hidden></button>
-            <button id="learning-language-btn" class="lang-btn" type="button" aria-label="Switch language">中文</button>
+            <label class="language-picker-label" for="learning-language-btn" data-i18n="ui.language">Language</label>
+            <select id="learning-language-btn" class="lang-btn" data-language-picker aria-label="Language">
+                <option value="en">English</option>
+                <option value="zh">中文</option>
+                <option value="fr">Français</option>
+            </select>
         </header>
 
         <main>
             <section id="learning-home" class="learning-home">
-                <p class="learning-tagline" data-en="Learn data analysis methods through stories." data-zh="跟着故事在情境中学习数据分析方法。">Learn data analysis methods through stories.</p>
+                <p class="learning-tagline" data-i18n="learning.tagline">Learn data analysis methods through stories.</p>
                 <nav class="learning-mode-switch" aria-label="Learning mode">
-                    <button type="button" class="mode-button is-active" data-mode="stories" aria-pressed="true" data-en="Stories" data-zh="剧情线">Stories</button>
-                    <button type="button" class="mode-button" data-mode="methods" aria-pressed="false" data-en="Methods" data-zh="方法树">Methods</button>
+                    <button type="button" class="mode-button is-active" data-mode="stories" aria-pressed="true" data-i18n="learning.stories">Stories</button>
+                    <button type="button" class="mode-button" data-mode="methods" aria-pressed="false" data-i18n="learning.methods">Methods</button>
                 </nav>
 
                 <section id="story-view" class="learning-view" aria-labelledby="story-view-title">
-                    <h1 id="story-view-title" class="home-section-title" data-en="Choose a story to enter" data-zh="选择一个你想进入的故事">Choose a story to enter</h1>
+                    <h1 id="story-view-title" class="home-section-title" data-i18n="learning.chooseStory">Choose a story to enter</h1>
                     <div id="series-grid" class="series-grid"></div>
                 </section>
 
                 <section id="method-view" class="learning-view" aria-label="Method tree" hidden>
                     <div class="method-map-title">
-                        <h1 class="home-section-title" data-en="Method tree" data-zh="方法树">Method tree</h1>
+                        <h1 class="home-section-title" data-i18n="learning.methodTree">Method tree</h1>
                         <div class="status-legend">
-                            <span><i class="status-dot mastered" aria-hidden="true">✓</i><span data-en="Completed" data-zh="已完成">Completed</span></span>
-                            <span><i class="status-dot unmastered" aria-hidden="true">○</i><span data-en="Not completed" data-zh="未完成">Not completed</span></span>
+                            <span><i class="status-dot mastered" aria-hidden="true">✓</i><span data-i18n="learning.completed">Completed</span></span>
+                            <span><i class="status-dot unmastered" aria-hidden="true">○</i><span data-i18n="learning.notCompleted">Not completed</span></span>
                         </div>
                     </div>
                     <div id="method-tree" class="learning-method-tree"></div>
@@ -61,6 +66,7 @@
 
     </div>
 
+    <script src="js/i18n.js"></script>
     <script src="js/decisionTreeMultiLang.js"></script>
     <script src="js/learningData.js"></script>
     <script src="js/learning.js"></script>

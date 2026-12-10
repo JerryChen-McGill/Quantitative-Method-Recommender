@@ -19,14 +19,19 @@
     <div class="container">
         <div class="header-container">
             <h1>
-                <span>Quantitative Method Hub</span>
+                <span data-i18n="hub.title">Quantitative Method Hub</span>
             </h1>
             <a class="learning-entry" href="learning.html">
-                <span data-en="Learn through stories" data-zh="进入情境学习">Learn through stories</span>
+                <span data-i18n="hub.learnStories">Learn through stories</span>
                 <span aria-hidden="true">→</span>
             </a>
             <button id="restart-btn">Reset</button>
-            <button class="lang-btn" id="lang-toggle-btn" onclick="toggleLanguage()">EN</button>
+            <label class="language-picker-label" for="lang-toggle-btn" data-i18n="ui.language">Language</label>
+            <select class="lang-btn" id="lang-toggle-btn" data-language-picker aria-label="Language">
+                <option value="en">English</option>
+                <option value="zh">中文</option>
+                <option value="fr">Français</option>
+            </select>
         </div>
         
         <div id="decision-tree">
@@ -54,6 +59,7 @@
         </div>
     </div>
     
+    <script src="js/i18n.js"></script>
     <script src="js/decisionTreeMultiLang.js"></script>
     <script src="js/main.js"></script>
 </body>

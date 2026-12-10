@@ -87,6 +87,24 @@ h1 span {
     background: rgba(0, 0, 0, 0.03);
 }
 
+.language-picker-label {
+    color: #777;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+select.lang-btn {
+    width: auto;
+    min-width: 118px;
+    padding: 7px 10px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    color: #555;
+    text-overflow: clip;
+    white-space: normal;
+    overflow: visible;
+}
+
 #decision-tree {
     flex-shrink: 0;
 }

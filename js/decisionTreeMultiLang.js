@@ -378,27 +378,3 @@ const decisionTreeMultiLang = {
     }
 };
 
-// UI 文本翻译
-const uiTranslations = {
-    title: {
-        en: "Quantitative Method Hub",
-        zh: "定量研究方法库"
-    },
-    reset: {
-        en: "Reset",
-        zh: "重置"
-    },
-    language: {
-        en: "Language",
-        zh: "语言"
-    },
-    selectPlaceholder: {
-        en: "Please select...",
-        zh: "请选择..."
-    },
-    copySuccess: {
-        en: "Copied successfully",
-        zh: "复制成功"
-    }
-};
-
