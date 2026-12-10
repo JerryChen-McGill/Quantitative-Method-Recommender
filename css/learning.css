@@ -162,8 +162,7 @@ body.learning-page {
     border-top: 4px solid #818cf8;
 }
 
-.series-card.relationship { border-top-color: #e879a9; }
-.series-card.kangxi { border-top-color: #c48a44; }
+.series-card.study { border-top-color: #22a699; }
 
 .series-card h3 {
     margin: 7px 0 9px;
