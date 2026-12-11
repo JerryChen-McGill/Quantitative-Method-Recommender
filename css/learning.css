@@ -779,3 +779,102 @@ body.learning-page {
         max-width: 100%;
     }
 }
+
+/* Static storyline overview: topic cards and non-interactive method labels. */
+.story-heading {
+    margin: 0 0 18px;
+}
+
+.story-heading .home-section-title {
+    margin-bottom: 5px;
+}
+
+.story-heading > p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.series-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.series-card {
+    display: flex;
+    min-height: 190px;
+    flex-direction: column;
+    padding: 19px;
+}
+
+.series-card-featured {
+    border-color: #c7d2fe;
+    background: linear-gradient(145deg, #fff 58%, #f5f6ff);
+}
+
+.series-card-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+}
+
+.series-index {
+    display: grid;
+    flex: 0 0 31px;
+    width: 31px;
+    height: 31px;
+    place-items: center;
+    border-radius: 9px;
+    background: #eef2ff;
+    color: #4338ca;
+    font-size: 12px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.series-card h2 {
+    padding-top: 3px;
+    color: #1e293b;
+    font-size: 17px;
+    line-height: 1.35;
+}
+
+.series-card .series-description {
+    min-height: 42px;
+    margin: 12px 0 13px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.series-methods {
+    gap: 7px;
+    margin: auto 0 0;
+}
+
+.series-methods .method-chip {
+    padding: 5px 9px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.35;
+    cursor: default;
+    user-select: none;
+}
+
+.series-methods .method-chip.is-featured {
+    border-color: #c7d2fe;
+    background: #eef2ff;
+    color: #4338ca;
+}
+
+@media (max-width: 850px) {
+    .series-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 620px) {
+    .series-grid { grid-template-columns: 1fr; }
+    .series-card { min-height: 0; }
+    .series-card .series-description { min-height: 0; }
+}

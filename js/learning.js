@@ -127,17 +127,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderSeries() {
         seriesGrid.innerHTML = '';
-        learningSeriesData.forEach(series => {
-            const card = element('details', 'series-card');
-            const summary = element('summary', 'series-card-summary');
-            summary.appendChild(element('h2', '', text(series.title)));
-            const courses = element('div', 'series-courses');
-            series.scenes.forEach(scene => {
-                const course = element('a', 'series-course-link', text(scene.title));
-                course.href = scene.tutorialUrl;
-                courses.appendChild(course);
+        learningSeriesData.forEach((series, index) => {
+            const card = element('article', 'series-card');
+            const heading = element('div', 'series-card-heading');
+            heading.append(
+                element('span', 'series-index', String(index + 1).padStart(2, '0')),
+                element('h2', '', text(series.title))
+            );
+            card.append(heading, element('p', 'series-description', text(series.description)));
+
+            const methods = element('div', 'series-methods');
+            methods.setAttribute('aria-label', language === 'zh' ? '相关定量研究方法' : 'Related quantitative methods');
+            series.methods.forEach(method => {
+                methods.appendChild(element('span', 'method-chip' + (method.featured ? ' is-featured' : ''), text(method)));
             });
-            card.append(summary, courses);
+            card.appendChild(methods);
+            if (series.methods.some(method => method.featured)) card.classList.add('series-card-featured');
             seriesGrid.appendChild(card);
         });
     }
