@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let homeMode = 'stories';
     let currentScreen = 'home';
     let currentMethodId = null;
+    let renderedSeriesColumnCount = 0;
 
     function readProgress() {
         try {
@@ -75,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function allScenes() {
-        return learningSeriesData.flatMap(series => series.scenes.map(scene => Object.assign({ series }, scene)));
+        return learningSeriesData.flatMap(series => (series.scenes || []).map(scene => Object.assign({ series }, scene)));
     }
 
     function setLanguage() {
@@ -126,20 +127,41 @@ document.addEventListener('DOMContentLoaded', () => {
     }));
 
     function renderSeries() {
-        seriesGrid.innerHTML = '';
-        learningSeriesData.forEach(series => {
+        const openSeriesIds = new Set([...seriesGrid.querySelectorAll('.series-card[open]')].map(card => card.dataset.seriesId));
+        const columnCount = window.innerWidth <= 620 ? 1 : window.innerWidth <= 850 ? 2 : 3;
+        renderedSeriesColumnCount = columnCount;
+        const columns = Array.from({ length: columnCount }, () => element('div', 'series-column'));
+        seriesGrid.replaceChildren();
+
+        learningSeriesData.forEach((series, index) => {
             const card = element('details', 'series-card');
+            card.dataset.seriesId = series.id;
+            card.open = openSeriesIds.has(series.id);
             const summary = element('summary', 'series-card-summary');
             summary.appendChild(element('h2', '', text(series.title)));
-            const methods = element('ul', 'series-methods');
+            const methods = element('div', 'series-courses');
             methods.setAttribute('aria-label', language === 'zh' ? '可学习的定量研究方法' : 'Quantitative research methods to explore');
             series.methods.forEach(method => {
-                methods.appendChild(element('li', '', text(method)));
+                const scene = (series.scenes || []).find(item => item.methodId === (method.en || method));
+                if (scene) {
+                    const link = element('a', 'series-course-link', text(method));
+                    link.href = scene.tutorialUrl;
+                    methods.appendChild(link);
+                } else {
+                    methods.appendChild(element('div', 'series-method-label', text(method)));
+                }
             });
             card.append(summary, methods);
-            seriesGrid.appendChild(card);
+            columns[index % columnCount].appendChild(card);
         });
+
+        columns.forEach(column => seriesGrid.appendChild(column));
     }
+
+    window.addEventListener('resize', () => {
+        const columnCount = window.innerWidth <= 620 ? 1 : window.innerWidth <= 850 ? 2 : 3;
+        if (columnCount !== renderedSeriesColumnCount) renderSeries();
+    });
 
     function renderMethods() {
         methodTree.innerHTML = '';
