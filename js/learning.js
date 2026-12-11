@@ -131,10 +131,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const card = element('details', 'series-card');
             const summary = element('summary', 'series-card-summary');
             summary.appendChild(element('h2', '', text(series.title)));
-            const methods = element('div', 'series-methods');
+            const methods = element('ul', 'series-methods');
             methods.setAttribute('aria-label', language === 'zh' ? '可学习的定量研究方法' : 'Quantitative research methods to explore');
             series.methods.forEach(method => {
-                methods.appendChild(element('span', 'method-chip', text(method)));
+                methods.appendChild(element('li', '', text(method)));
             });
             card.append(summary, methods);
             seriesGrid.appendChild(card);
